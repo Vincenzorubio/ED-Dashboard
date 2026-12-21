@@ -4,16 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ED Cockpit MFD — 1:1 Touch MFD for Elite Dangerous</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #080A0E;
-            --surface: #0F131A;
-            --border: #1E2530;
-            --text: #E8EDF4;
-            --muted: #8E99A8;
+            --bg: #090C11;
+            --surface: #111620;
+            --surface-2: #161C28;
+            --border: #222B3A;
+            --text: #F0F4F9;
+            --muted: #9AA6B8;
             --accent: #00C3FF;
-            --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+            --accent-bg: rgba(0, 195, 255, 0.12);
+            --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,245 +26,362 @@
         body {
             background: var(--bg);
             color: var(--text);
-            font-family: var(--sans);
-            line-height: 1.55;
+            font-family: var(--font);
+            font-size: 16px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
         }
 
         a { color: var(--accent); text-decoration: none; }
-        a:hover { text-decoration: underline; }
 
         .wrap {
-            max-width: 1060px;
+            max-width: 1140px;
             margin: 0 auto;
             padding: 0 24px;
         }
 
-        /* Nav */
+        /* Clear Sticky Navigation */
         header {
-            border-bottom: 1px solid var(--border);
-            background: rgba(8, 10, 14, 0.94);
             position: sticky;
             top: 0;
-            z-index: 20;
+            z-index: 30;
+            background: rgba(9, 12, 17, 0.94);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
         }
 
         .nav {
-            height: 58px;
+            min-height: 68px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 10px 0;
         }
 
         .brand {
-            font-family: var(--mono);
-            font-weight: 700;
-            font-size: 0.95rem;
+            font-weight: 800;
+            font-size: 1.1rem;
             color: var(--text);
-            letter-spacing: 0.5px;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
         }
 
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 20px;
-            font-size: 0.9rem;
+            gap: 8px;
+            flex-wrap: wrap;
         }
-        .nav-links a { color: var(--muted); }
-        .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+        .nav-links a {
+            color: var(--muted);
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+            background: var(--surface-2);
+        }
+
+        .nav-links a.nav-cta {
+            background: var(--accent);
+            color: #06090E;
+            margin-left: 6px;
+        }
+        .nav-links a.nav-cta:hover {
+            background: #33D0FF;
+            color: #06090E;
+        }
 
         /* Hero */
         .hero {
-            padding: 52px 0 36px;
+            padding: 64px 0 56px;
+            text-align: center;
         }
 
-        .tag {
+        .pill {
             display: inline-block;
-            font-family: var(--mono);
-            font-size: 0.75rem;
+            font-size: 0.85rem;
+            font-weight: 600;
             color: var(--accent);
-            border: 1px solid rgba(0, 195, 255, 0.35);
-            background: rgba(0, 195, 255, 0.08);
-            padding: 4px 10px;
-            border-radius: 4px;
-            margin-bottom: 16px;
+            background: var(--accent-bg);
+            border: 1px solid rgba(0, 195, 255, 0.3);
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 20px;
         }
 
         h1 {
-            font-size: clamp(1.9rem, 4vw, 2.8rem);
+            font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+            font-weight: 800;
             line-height: 1.12;
-            letter-spacing: -0.02em;
-            margin-bottom: 14px;
-            max-width: 22ch;
+            letter-spacing: -0.03em;
+            max-width: 19ch;
+            margin: 0 auto 18px;
         }
 
-        .lead {
+        .hero-sub {
             color: var(--muted);
-            font-size: 1.04rem;
-            max-width: 60ch;
-            margin-bottom: 24px;
+            font-size: 1.15rem;
+            max-width: 58ch;
+            margin: 0 auto 30px;
         }
 
-        .actions {
+        .cta-row {
             display: flex;
+            justify-content: center;
             flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 36px;
+            gap: 14px;
+            margin-bottom: 44px;
         }
 
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 11px 20px;
-            border-radius: 6px;
-            font-size: 0.92rem;
-            font-weight: 600;
-            border: 1px solid transparent;
-            cursor: pointer;
-        }
-        .btn:hover { text-decoration: none; filter: brightness(1.08); }
-        .btn-primary { background: var(--accent); color: #05070A; }
-        .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
-
-        /* Real Screenshot Viewer */
-        .showcase {
-            border: 1px solid var(--border);
+            padding: 14px 26px;
             border-radius: 10px;
-            background: var(--surface);
-            overflow: hidden;
-        }
-
-        .showcase-tabs {
-            display: flex;
-            flex-wrap: wrap;
-            border-bottom: 1px solid var(--border);
-            background: #0B0E14;
-        }
-
-        .shot-tab {
-            background: transparent;
-            border: none;
-            border-bottom: 2px solid transparent;
-            color: var(--muted);
-            font-family: var(--mono);
-            font-size: 0.8rem;
-            padding: 12px 18px;
+            font-size: 1rem;
+            font-weight: 700;
             cursor: pointer;
+            transition: transform 0.1s, filter 0.15s;
         }
-        .shot-tab:hover { color: var(--text); }
-        .shot-tab.active {
-            color: var(--accent);
-            border-bottom-color: var(--accent);
-            background: rgba(0, 195, 255, 0.05);
+        .btn:hover { filter: brightness(1.08); }
+        .btn:active { transform: translateY(1px); }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #06090E;
         }
 
-        .shot-frame {
-            background: #040609;
-            padding: 12px;
+        .btn-secondary {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border);
         }
 
-        .shot-frame img {
+        .hero-shot {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--surface);
+            padding: 10px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+        }
+        .hero-shot img {
             width: 100%;
             height: auto;
-            display: none;
-            border-radius: 6px;
-            border: 1px solid #1A202B;
+            display: block;
+            border-radius: 8px;
         }
-        .shot-frame img.active { display: block; }
 
-        .shot-caption {
-            padding: 12px 18px;
-            border-top: 1px solid var(--border);
+        /* Quick Section Jump Strip */
+        .quick-nav {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 32px 0 16px;
+        }
+        @media (max-width: 820px) {
+            .quick-nav { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 480px) {
+            .quick-nav { grid-template-columns: 1fr; }
+        }
+
+        .quick-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 18px;
+            text-align: left;
+            color: var(--text);
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .quick-card:hover {
+            border-color: var(--accent);
+            background: var(--surface-2);
+        }
+        .quick-card strong {
+            display: block;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+        .quick-card span {
             font-size: 0.88rem;
             color: var(--muted);
         }
 
-        /* Sections */
-        section {
-            padding: 52px 0;
+        /* Feature Showcase Rows (Alternating Text + Real Screenshot) */
+        .feature-section {
+            padding: 72px 0;
             border-top: 1px solid var(--border);
         }
 
-        h2 {
-            font-size: 1.45rem;
-            margin-bottom: 20px;
-        }
-
-        .features-grid {
+        .feature-row {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-        }
-        @media (max-width: 720px) {
-            .features-grid { grid-template-columns: 1fr; }
+            grid-template-columns: 0.9fr 1.1fr;
+            gap: 44px;
+            align-items: center;
         }
 
-        .feat {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 20px;
-        }
-        .feat h3 {
-            font-size: 1rem;
-            margin-bottom: 6px;
-            color: var(--text);
-        }
-        .feat p {
-            color: var(--muted);
-            font-size: 0.92rem;
+        .feature-row.reverse {
+            grid-template-columns: 1.1fr 0.9fr;
         }
 
-        /* Download */
-        .dl-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-        }
-        @media (max-width: 720px) {
-            .dl-grid { grid-template-columns: 1fr; }
-        }
-
-        .dl-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 18px;
-        }
-        .dl-card.highlight {
-            border-color: rgba(0, 195, 255, 0.45);
+        @media (max-width: 880px) {
+            .feature-row,
+            .feature-row.reverse {
+                grid-template-columns: 1fr;
+                gap: 28px;
+            }
+            .feature-row.reverse .feature-media {
+                order: 2;
+            }
         }
 
-        .price {
-            font-family: var(--mono);
-            font-size: 1.8rem;
+        .feature-eyebrow {
+            font-size: 0.85rem;
             font-weight: 700;
-            margin: 6px 0;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 10px;
         }
 
-        .dl-card ul {
+        .feature-text h2 {
+            font-size: clamp(1.6rem, 2.8vw, 2.1rem);
+            font-weight: 800;
+            line-height: 1.18;
+            letter-spacing: -0.02em;
+            margin-bottom: 14px;
+        }
+
+        .feature-text p {
+            color: var(--muted);
+            font-size: 1.02rem;
+            margin-bottom: 18px;
+        }
+
+        .feature-bullets {
             list-style: none;
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            color: var(--muted);
-            font-size: 0.9rem;
+            gap: 10px;
         }
-        .dl-card li::before {
-            content: "• ";
+
+        .feature-bullets li {
+            font-size: 0.96rem;
+            color: var(--text);
+            padding-left: 22px;
+            position: relative;
+        }
+
+        .feature-bullets li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
             color: var(--accent);
+            font-weight: 800;
+        }
+
+        .feature-media {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+        }
+
+        .feature-media img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+        }
+
+        /* Pricing / Download */
+        .download-section {
+            padding: 76px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .section-center {
+            text-align: center;
+            max-width: 620px;
+            margin: 0 auto 40px;
+        }
+        .section-center h2 {
+            font-size: clamp(1.75rem, 3vw, 2.3rem);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        .section-center p {
+            color: var(--muted);
+            font-size: 1.04rem;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        @media (max-width: 760px) {
+            .pricing-grid { grid-template-columns: 1fr; }
+        }
+
+        .price-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .price-card.featured {
+            border-color: var(--accent);
+            background: linear-gradient(180deg, rgba(0, 195, 255, 0.08) 0%, var(--surface) 50%);
+        }
+
+        .price-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .price-amount {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin: 8px 0;
+        }
+
+        .price-desc {
+            color: var(--muted);
+            font-size: 0.96rem;
+            margin-bottom: 16px;
         }
 
         footer {
             border-top: 1px solid var(--border);
-            padding: 26px 0;
+            padding: 32px 0;
             color: var(--muted);
-            font-size: 0.84rem;
+            font-size: 0.88rem;
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
@@ -271,103 +392,178 @@
 <body>
     <header>
         <div class="wrap nav">
-            <div class="brand">ED COCKPIT MFD</div>
-            <div class="nav-links">
-                <a href="#screens">Screens</a>
-                <a href="#features">Features</a>
-                <a href="#download">Download</a>
+            <a class="brand" href="#">
+                <span class="brand-dot"></span>
+                <span>ED Cockpit MFD</span>
+            </a>
+            <nav class="nav-links">
+                <a href="#ship-controls">Ship Controls</a>
+                <a href="#map-keypad">Map &amp; Keypad</a>
+                <a href="#combat-escape">Combat &amp; Escape</a>
+                <a href="#themes-binds">Themes &amp; Binds</a>
                 <a href="https://github.com/Vincenzorubio/ED-Dashboard" target="_blank" rel="noopener">GitHub</a>
-            </div>
+                <a class="nav-cta" href="#download">Download</a>
+            </nav>
         </div>
     </header>
 
     <main class="wrap">
-        <div class="hero">
-            <span class="tag">1:1 INPUT ONLY • NO MACROS • OPEN-SOURCE CORE</span>
-            <h1>Touch MFD for Elite Dangerous on any tablet or phone.</h1>
-            <p class="lead">
-                Reads <code>Status.json</code>, <code>NavRoute.json</code>, and your Journal locally on your PC, syncs ship toggle states in real time, and sends 1:1 keystrokes over local Wi-Fi.
+        <section class="hero">
+            <span class="pill">1:1 Input Only • Zero Macros • Open-Source Core</span>
+            <h1>Turn any tablet into a live Elite Dangerous cockpit panel.</h1>
+            <p class="hero-sub">
+                Control your ship, type system names in the Galaxy Map, track live ship telemetry, and match your HUD colors—all from an iPad, Android tablet, or second screen over Wi-Fi.
             </p>
-            <div class="actions">
-                <a class="btn btn-primary" href="#download">Get Windows App ($5)</a>
+            <div class="actions" style="margin-bottom: 40px; display:flex; justify-content:center; flex-wrap:wrap; gap:14px;">
+                <a class="btn btn-primary" href="#download">Get Windows App — $5</a>
                 <a class="btn btn-secondary" href="https://github.com/Vincenzorubio/ED-Dashboard" target="_blank" rel="noopener">View Source on GitHub</a>
             </div>
 
-            <div class="showcase" id="screens">
-                <div class="showcase-tabs">
-                    <button class="shot-tab active" data-shot="cockpit" data-cap="Cockpit view (Ice Cyan theme) — official icons, live toggle LEDs, Pips, and active Route dock.">Cockpit</button>
-                    <button class="shot-tab" data-shot="combat" data-cap="Combat view (Amber theme) — 1:1 Power Distributor, Weapons &amp; Defense, and 25 LY EDSM Escape dock.">Combat &amp; Escape</button>
-                    <button class="shot-tab" data-shot="settings" data-cap="Settings — persistent HUD color theme switcher, Custom.4.2.binds import, and per-action keybind editor.">Themes &amp; Keybinds</button>
-                </div>
-                <div class="shot-frame">
-                    <img id="shot-cockpit" class="active" src="assets/screen-cockpit.png" alt="ED Cockpit MFD — Cockpit screen">
-                    <img id="shot-combat" src="assets/screen-combat.png" alt="ED Cockpit MFD — Combat and Escape screen">
-                    <img id="shot-settings" src="assets/screen-settings.png" alt="ED Cockpit MFD — Themes and Keybinds screen">
-                </div>
-                <div class="shot-caption" id="shot-caption">
-                    Cockpit view (Ice Cyan theme) — official icons, live toggle LEDs, Pips, and active Route dock.
-                </div>
+            <div class="hero-shot">
+                <img src="assets/screen-cockpit.png" alt="ED Cockpit MFD main cockpit screen">
             </div>
-        </div>
 
-        <section id="features">
-            <h2>Features</h2>
-            <div class="features-grid">
-                <div class="feat">
-                    <h3>Strict 1:1 Keybinds</h3>
-                    <p>Every button maps to a single keybind—including the Galaxy Map keypad and Power Distributor. Zero multi-key macros.</p>
+            <div class="quick-nav">
+                <a class="quick-card" href="#ship-controls">
+                    <strong>1. Ship Systems &amp; LEDs</strong>
+                    <span>Live Status.json sync</span>
+                </a>
+                <a class="quick-card" href="#map-keypad">
+                    <strong>2. Map &amp; Touch Keypad</strong>
+                    <span>Type systems without a keyboard</span>
+                </a>
+                <a class="quick-card" href="#combat-escape">
+                    <strong>3. Combat &amp; Escape</strong>
+                    <span>1:1 Pips + 25 LY EDSM scanner</span>
+                </a>
+                <a class="quick-card" href="#themes-binds">
+                    <strong>4. Themes &amp; Keybinds</strong>
+                    <span>Auto-import Custom.4.2.binds</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Feature 1: Ship Controls -->
+        <section class="feature-section" id="ship-controls">
+            <div class="feature-row">
+                <div class="feature-text">
+                    <div class="feature-eyebrow">Ship Systems &amp; Telemetry</div>
+                    <h2>Know your ship state at a glance.</h2>
+                    <p>
+                        Unlike generic macro pads, ED Cockpit MFD reads your local <code>Status.json</code> and <code>NavRoute.json</code> in real time. Every toggle button lights up only when that system is actually active in-game.
+                    </p>
+                    <ul class="feature-bullets">
+                        <li>Live toggle LEDs for Landing Gear, Cargo Scoop, Lights, Night Vision, Hardpoints, and Silent Running</li>
+                        <li>Real-time header strip for Shields, Fuel, Cargo, Power Distributor Pips, and Flight Status</li>
+                        <li>Strict 1:1 keystrokes—every tap equals a single key press</li>
+                    </ul>
                 </div>
-                <div class="feat">
-                    <h3>Live Status.json &amp; Journal Sync</h3>
-                    <p>Hardpoints, Cargo Scoop, Gear, Lights, Night Vision, Silent Running, Pips, Route, FSS Signals, and Bounties update live.</p>
-                </div>
-                <div class="feat">
-                    <h3>System Tray, QR Code &amp; PWA</h3>
-                    <p>Runs in the Windows System Tray with no console window. Scan the QR code on iPad or Android and add to Home Screen for fullscreen.</p>
-                </div>
-                <div class="feat">
-                    <h3>25 LY Escape Scanner (EDSM)</h3>
-                    <p>Finds nearby populated systems from your current Journal location so you can copy a destination in one tap and high-wake (1:1).</p>
-                </div>
-                <div class="feat">
-                    <h3>Custom HUD Color Themes</h3>
-                    <p>Switch between Ice Cyan, Amber, Crimson, Emerald, Stealth, or any custom color. Saved locally in <code>settings.json</code>.</p>
-                </div>
-                <div class="feat">
-                    <h3>Auto-Import ED Binds</h3>
-                    <p>Imports your existing keyboard bindings from <code>Custom.4.2.binds</code> or lets you rebind any control from the tablet.</p>
+                <div class="feature-media">
+                    <img src="assets/screen-cockpit.png" alt="Ship Systems and Cockpit MFD view">
                 </div>
             </div>
         </section>
 
-        <section id="download">
-            <h2>Download</h2>
-            <div class="dl-grid">
-                <div class="dl-card">
+        <!-- Feature 2: Map & Keypad -->
+        <section class="feature-section" id="map-keypad">
+            <div class="feature-row reverse">
+                <div class="feature-media">
+                    <img src="assets/screen-map.png" alt="Galaxy Map movement controls and on-screen Route Keypad">
+                </div>
+                <div class="feature-text">
+                    <div class="feature-eyebrow">Galaxy Map &amp; Touch Keyboard</div>
+                    <h2>Navigate the Galaxy Map and type routes from your tablet.</h2>
+                    <p>
+                        Playing with a HOTAS or from the couch? Open the Map Console (or let it auto-open when you enter the Galaxy Map) to pan, zoom, pitch, and type system names directly from your touchscreen.
+                    </p>
+                    <ul class="feature-bullets">
+                        <li>On-screen QWERTY &amp; numeric keypad sending live 1:1 keystrokes per tap</li>
+                        <li>Save your favorite systems in Saved Routes and paste them with one tap</li>
+                        <li>Full D-pad for map movement, zoom, pitch, yaw, and selection</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature 3: Combat & Escape -->
+        <section class="feature-section" id="combat-escape">
+            <div class="feature-row">
+                <div class="feature-text">
+                    <div class="feature-eyebrow">Combat &amp; Quick Escape</div>
+                    <h2>1:1 Power Distributor and a 25 LY Escape Scanner.</h2>
+                    <p>
+                        Switch to Combat mode automatically when hardpoints deploy or under attack. Manage targeting, countermeasures, and pips—plus find a nearby populated system when things go south.
+                    </p>
+                    <ul class="feature-bullets">
+                        <li>1:1 Power Distributor controls (SYS +1, ENG +1, WEP +1, Reset)</li>
+                        <li>25 LY Escape tab powered by EDSM: click any nearby system to copy it, then hit High Wake (1:1)</li>
+                        <li>Bottom telemetry dock for active Route hops, FSS Signals, and Session Bounties</li>
+                    </ul>
+                </div>
+                <div class="feature-media">
+                    <img src="assets/screen-combat.png" alt="Combat controls and 25 LY Escape dock">
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature 4: Themes & Keybinds -->
+        <section class="feature-section" id="themes-binds">
+            <div class="feature-row reverse">
+                <div class="feature-media">
+                    <img src="assets/screen-settings.png" alt="HUD Color Theme switcher and Keybinds Configuration">
+                </div>
+                <div class="feature-text">
+                    <div class="feature-eyebrow">Customization &amp; Setup</div>
+                    <h2>Match your cockpit colors and import your binds in one click.</h2>
+                    <p>
+                        Whether you fly with default orange, Ice Cyan, Imperial Crimson, or a custom HUD color, your theme is saved locally on your PC and synced across every connected screen.
+                    </p>
+                    <ul class="feature-bullets">
+                        <li>5 built-in HUD presets + custom color picker saved to <code>settings.json</code></li>
+                        <li>One-click import from Elite Dangerous <code>Custom.4.2.binds</code></li>
+                        <li>Searchable keybind editor to remap any action directly from your tablet</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Download / Pricing -->
+        <section class="download-section" id="download">
+            <div class="section-center">
+                <h2>Free Open-Source Core, or Ready-to-Run Windows App</h2>
+                <p>
+                    Inspect the full source code on GitHub for free, or grab the ready-to-run Windows build with zero Python setup.
+                </p>
+            </div>
+
+            <div class="pricing-grid">
+                <div class="price-card">
                     <div>
                         <h3>GitHub Source</h3>
-                        <div class="price">Free</div>
-                        <ul>
+                        <div class="price-amount">Free</div>
+                        <p class="price-desc">Run directly from Python source. Every line is public and inspectable.</p>
+                        <ul class="feature-bullets">
                             <li>Full Python + HTML5 source code</li>
-                            <li>Runs on Windows with Python 3.10+</li>
-                            <li>Transparent, inspectable 1:1 input bridge</li>
+                            <li>Includes System Tray, QR code &amp; PWA</li>
+                            <li>Requires Python 3.10+ and pip setup</li>
                         </ul>
                     </div>
                     <a class="btn btn-secondary" href="https://github.com/Vincenzorubio/ED-Dashboard" target="_blank" rel="noopener">Clone on GitHub</a>
                 </div>
 
-                <div class="dl-card highlight">
+                <div class="price-card featured">
                     <div>
-                        <h3>Windows Installer</h3>
-                        <div class="price">$5</div>
-                        <ul>
-                            <li>Ready-to-run build, no Python setup</li>
-                            <li>Windows System Tray + built-in Tablet QR</li>
-                            <li>Supports ongoing development</li>
+                        <h3>Windows App</h3>
+                        <div class="price-amount">$5</div>
+                        <p class="price-desc">Standalone Windows build—no terminal, no Python install. Supports development.</p>
+                        <ul class="feature-bullets">
+                            <li>Double-click and play (no Python needed)</li>
+                            <li>Silent Windows System Tray + instant Tablet QR Code</li>
+                            <li>Fullscreen PWA support on iPad &amp; Android</li>
                         </ul>
                     </div>
                     <!-- REPLACE WITH YOUR GUMROAD / ITCH.IO LINK -->
-                    <a class="btn btn-primary" href="https://YOUR_STORE_LINK" target="_blank" rel="noopener">Download Windows Build</a>
+                    <a class="btn btn-primary" href="https://YOUR_STORE_LINK" target="_blank" rel="noopener">Get Windows App</a>
                 </div>
             </div>
         </section>
@@ -375,20 +571,7 @@
 
     <footer class="wrap">
         <span>Not affiliated with Frontier Developments.</span>
-        <span>All game icons belong to Frontier Developments.</span>
+        <span>All Elite Dangerous icons belong to Frontier Developments.</span>
     </footer>
-
-    <script>
-        const capEl = document.getElementById('shot-caption');
-        document.querySelectorAll('.shot-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.shot-tab').forEach(t => t.classList.remove('active'));
-                document.querySelectorAll('.shot-frame img').forEach(img => img.classList.remove('active'));
-                tab.classList.add('active');
-                document.getElementById('shot-' + tab.dataset.shot)?.classList.add('active');
-                if (capEl) capEl.textContent = tab.dataset.cap;
-            });
-        });
-    </script>
 </body>
 </html>
