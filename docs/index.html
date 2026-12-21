@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ED Cockpit MFD — 1:1 Tablet Dashboard for Elite Dangerous</title>
+    <style>
+        :root {
+            --accent: #00C3FF;
+            --accent-dim: rgba(0, 195, 255, 0.14);
+            --accent-border: rgba(0, 195, 255, 0.35);
+            --bg: #07090D;
+            --surface: #0D1117;
+            --surface-2: #131922;
+            --text: #E6EDF3;
+            --muted: #8B949E;
+            --ok: #00E676;
+            --danger: #FF3B30;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: ui-monospace, "Cascadia Code", "Consolas", monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .container {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Top Bar */
+        header {
+            border-bottom: 1px solid #1C232E;
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            background: rgba(7, 9, 13, 0.92);
+            backdrop-filter: blur(8px);
+            z-index: 20;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 0.9rem;
+        }
+
+        .theme-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .theme-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.12s ease;
+        }
+        .theme-dot:hover { transform: scale(1.15); }
+        .theme-dot.active { border-color: #fff; }
+
+        /* Hero */
+        .hero {
+            padding: 64px 0 48px;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        @media (max-width: 820px) {
+            .hero { grid-template-columns: 1fr; padding: 40px 0 32px; }
+        }
+
+        .badge {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 0.8px;
+            color: var(--accent);
+            background: var(--accent-dim);
+            border: 1px solid var(--accent-border);
+            padding: 4px 10px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            line-height: 1.12;
+            letter-spacing: -0.02em;
+            margin-bottom: 16px;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 1.05rem;
+            margin-bottom: 28px;
+            max-width: 54ch;
+        }
+
+        .cta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: filter 0.15s ease, transform 0.1s ease;
+            border: 1px solid transparent;
+        }
+        .btn:hover { text-decoration: none; filter: brightness(1.1); }
+        .btn:active { transform: translateY(1px); }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #05070A;
+        }
+
+        .btn-secondary {
+            background: var(--surface-2);
+            color: var(--text);
+            border-color: #2A3444;
+        }
+
+        /* Mockup Card */
+        .mfd-preview {
+            background: #05070A;
+            border: 1px solid var(--accent-border);
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px var(--accent-dim);
+            font-family: var(--font-mono);
+        }
+
+        .mfd-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--accent-border);
+            font-size: 0.75rem;
+            color: var(--accent);
+        }
+
+        .mfd-pill {
+            padding: 2px 8px;
+            border-left: 3px solid var(--accent);
+            background: var(--accent-dim);
+        }
+
+        .mfd-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .mfd-btn {
+            background: var(--surface);
+            border: 1px solid var(--accent-border);
+            border-radius: 6px;
+            padding: 14px 8px;
+            text-align: center;
+            position: relative;
+            font-size: 0.72rem;
+            color: var(--text);
+            letter-spacing: 0.8px;
+        }
+
+        .mfd-led {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #2C3542;
+        }
+
+        .mfd-btn.on { border-color: var(--accent); box-shadow: inset 0 0 12px var(--accent-dim); }
+        .mfd-btn.on .mfd-led { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+        .mfd-btn.alert { border-color: rgba(255, 59, 48, 0.5); color: #FF6B63; }
+        .mfd-btn.alert.on .mfd-led { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+        .mfd-footer {
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px solid #1C232E;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+
+        /* Sections */
+        section {
+            padding: 48px 0;
+            border-top: 1px solid #161C24;
+        }
+
+        h2 {
+            font-size: 1.45rem;
+            margin-bottom: 24px;
+            font-family: var(--font-mono);
+            letter-spacing: 0.5px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 720px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid #1E2633;
+            border-radius: 8px;
+            padding: 22px;
+        }
+
+        .card h3 {
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+            color: var(--accent);
+            font-family: var(--font-mono);
+        }
+
+        .card p, .card li {
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        .card ul {
+            list-style: none;
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .card li::before {
+            content: "-> ";
+            color: var(--accent);
+            font-family: var(--font-mono);
+        }
+
+        .pricing-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .pricing-card.featured {
+            border-color: var(--accent-border);
+            background: linear-gradient(180deg, var(--accent-dim) 0%, var(--surface) 45%);
+        }
+
+        .price {
+            font-family: var(--font-mono);
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 6px 0;
+        }
+
+        footer {
+            border-top: 1px solid #161C24;
+            padding: 28px 0;
+            color: var(--muted);
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container nav">
+            <div class="brand">
+                <span class="brand-dot"></span>
+                <span>ED COCKPIT MFD</span>
+            </div>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#download">Download</a>
+                <!-- REPLACE WITH YOUR GITHUB URL -->
+                <a href="https://github.com/Vincenzorubio/ED-Dashboard" target="_blank" rel="noopener">GitHub</a>
+                <div class="theme-bar" title="Preview HUD Theme">
+                    <button class="theme-dot active" style="background:#00C3FF" data-color="#00C3FF" data-dim="rgba(0,195,255,0.14)" data-border="rgba(0,195,255,0.35)"></button>
+                    <button class="theme-dot" style="background:#FF7100" data-color="#FF7100" data-dim="rgba(255,113,0,0.14)" data-border="rgba(255,113,0,0.35)"></button>
+                    <button class="theme-dot" style="background:#FF3850" data-color="#FF3850" data-dim="rgba(255,56,80,0.14)" data-border="rgba(255,56,80,0.35)"></button>
+                    <button class="theme-dot" style="background:#00E676" data-color="#00E676" data-dim="rgba(0,230,118,0.14)" data-border="rgba(0,230,118,0.35)"></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero" style="border-top: none;">
+            <div>
+                <span class="badge">1:1 INPUT ONLY • OPEN-SOURCE CORE</span>
+                <!-- EDIT COPY -->
+                <h1>Turn any tablet or phone into a live Elite Dangerous MFD.</h1>
+                <p>
+                    Reads <code>Status.json</code> and your Journal locally on your PC, syncs toggle states in real time, and sends strict 1:1 keystrokes over LAN. No macros, no cloud account.
+                </p>
+                <div class="cta-row">
+                    <!-- REPLACE WITH YOUR GUMROAD / ITCH.IO URL -->
+                    <a class="btn btn-primary" href="#download">Get Windows App ($5)</a>
+                    <!-- REPLACE WITH YOUR GITHUB URL -->
+                    <a class="btn btn-secondary" href="https://github.com/Vincenzorubio/ED-Dashboard" target="_blank" rel="noopener">View Source on GitHub</a>
+                </div>
+            </div>
+
+            <!-- Interactive Live-State Preview -->
+            <div class="mfd-preview">
+                <div class="mfd-top">
+                    <span class="mfd-pill">COMBAT READY</span>
+                    <span>SHD: UP • FUEL: 28.4T</span>
+                </div>
+                <div class="mfd-grid">
+                    <div class="mfd-btn on"><span class="mfd-led"></span>GEAR</div>
+                    <div class="mfd-btn"><span class="mfd-led"></span>SCOOP</div>
+                    <div class="mfd-btn on"><span class="mfd-led"></span>LIGHTS</div>
+                    <div class="mfd-btn alert on"><span class="mfd-led"></span>HARDPOINTS</div>
+                    <div class="mfd-btn"><span class="mfd-led"></span>SILENT</div>
+                    <div class="mfd-btn on"><span class="mfd-led"></span>VISION</div>
+                </div>
+                <div class="mfd-footer">
+                    <span>SYS: SOL</span>
+                    <span>1:1 KEYBOARD BRIDGE</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="features">
+            <h2>// BUILT FOR COCKPITS</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <h3>STRICT 1:1 KEYBOARD INPUT</h3>
+                    <!-- EDIT COPY -->
+                    <p>Every button maps to a single keybind, including the live Galaxy Map keypad. No multi-key macros or automated sequences.</p>
+                </div>
+                <div class="card">
+                    <h3>LIVE STATUS.JSON SYNC</h3>
+                    <!-- EDIT COPY -->
+                    <p>Hardpoints, Cargo Scoop, Landing Gear, Night Vision, Silent Running, and Pips update automatically from your game files.</p>
+                </div>
+                <div class="card">
+                    <h3>CUSTOMIZABLE HUD THEMES</h3>
+                    <!-- EDIT COPY -->
+                    <p>Switch between Ice Cyan, Amber, Crimson, Emerald, Stealth, or pick any custom color to match your ship HUD.</p>
+                </div>
+                <div class="card">
+                    <h3>ESCAPE &amp; TELEMETRY DOCK</h3>
+                    <!-- EDIT COPY -->
+                    <p>Track your active route, FSS signals, session bounties, and scan nearby populated systems within 25 LY via EDSM.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="download">
+            <h2>// DOWNLOAD</h2>
+            <div class="grid-2">
+                <div class="card pricing-card">
+                    <div>
+                        <h3>GITHUB SOURCE</h3>
+                        <div class="price">FREE</div>
+                        <p>Full Python + HTML5 source code. Inspect every line and run it yourself.</p>
+                        <ul>
+                            <li>Full source code (<code>server.py</code> + UI)</li>
+                            <li>Auto-imports <code>Custom.4.2.binds</code></li>
+                            <li>Runs on Windows with Python 3.10+</li>
+                        </ul>
+                    </div>
+                    <!-- REPLACE WITH YOUR GITHUB URL -->
+                    <a class="btn btn-secondary" href="https://github.com/Vincenzorubio/ED-Dashboard" target="_blank" rel="noopener">Clone on GitHub</a>
+                </div>
+
+                <div class="card pricing-card featured">
+                    <div>
+                        <h3>WINDOWS INSTALLER</h3>
+                        <div class="price">$5</div>
+                        <p>Ready-to-run build with no Python setup. Supports ongoing development.</p>
+                        <ul>
+                            <li>Single-click Windows installer</li>
+                            <li>System Tray icon (no black console window)</li>
+                            <li>Built-in Tablet QR Code &amp; PWA fullscreen</li>
+                        </ul>
+                    </div>
+                    <!-- REPLACE WITH YOUR GUMROAD / ITCH.IO URL -->
+                    <a class="btn btn-primary" href="https://YOUR_STORE_LINK" target="_blank" rel="noopener">Download Installer</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="container">
+        <span>Not affiliated with Frontier Developments.</span>
+        <span>All game icons belong to Frontier Developments.</span>
+    </footer>
+
+    <script>
+        document.querySelectorAll('.theme-dot').forEach(dot => {
+            dot.addEventListener('click', () => {
+                document.documentElement.style.setProperty('--accent', dot.dataset.color);
+                document.documentElement.style.setProperty('--accent-dim', dot.dataset.dim);
+                document.documentElement.style.setProperty('--accent-border', dot.dataset.border);
+                document.querySelectorAll('.theme-dot').forEach(d => d.classList.toggle('active', d === dot));
+            });
+        });
+    </script>
+</body>
+</html>

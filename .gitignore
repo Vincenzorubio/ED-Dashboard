@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+dist/
+build/
+*.spec
+
+# Personal Elite Dangerous logs and user-local theme settings
+EDVBB/status/
+EDVBB/settings.json

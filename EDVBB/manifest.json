@@ -1,0 +1,16 @@
+{
+  "name": "ED Cockpit MFD",
+  "short_name": "ED MFD",
+  "description": "1:1 Touch MFD & Telemetry Dashboard for Elite Dangerous",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05070A",
+  "theme_color": "#05070A",
+  "icons": [
+    {
+      "src": "radar.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

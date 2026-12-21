@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#05070A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="radar.png">
+    <title>Elite Dangerous Cockpit MFD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --hud-font: 'Orbitron', sans-serif; /* Swap font-family here */
+            --primary-rgb: 0, 195, 255;
+            --primary-bright-rgb: 110, 231, 255;
+            --holo-orange: rgb(var(--primary-rgb));
+            --holo-amber: rgb(var(--primary-bright-rgb));
+            --alert-red: #FF2A00;
+            --shield-cyan: #00D2FF;
+            --ok-green: #00FF66;
+            --bg-dark: #05070A;
+            --line-dim: rgba(var(--primary-rgb), 0.25);
+            --line-bright: rgba(var(--primary-bright-rgb), 0.75);
+            --hud-glow: rgba(var(--primary-rgb), 0.55);
+            --hud-glow-red: rgba(255, 42, 0, 0.6);
+            --hud-glow-cyan: rgba(0, 210, 255, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 50% 55%, rgba(var(--primary-rgb), 0.05) 0%, transparent 65%);
+            color: var(--holo-orange);
+            font-family: var(--hud-font);
+            text-transform: uppercase;
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Subtle Cockpit Scanlines */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%);
+            background-size: 100% 4px;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Radar Watermark */
+        .radar-bg {
+            position: fixed;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 54vh;
+            height: 54vh;
+            background-image: url('radar.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.10;
+            mix-blend-mode: screen;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Sticky Cockpit Header */
+        .header-container {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            z-index: 30;
+            background: rgba(5, 7, 10, 0.94);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--line-dim);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 18px;
+            border-bottom: 1px solid rgba(var(--primary-rgb), 0.16);
+            flex-wrap: wrap;
+        }
+
+        /* Live Ship Telemetry Strip */
+        .telemetry-strip {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .ship-state-pill {
+            font-size: 0.68rem;
+            font-weight: 900;
+            letter-spacing: 1.8px;
+            padding: 3px 9px;
+            border-left: 3px solid var(--holo-amber);
+            background: rgba(var(--primary-rgb), 0.08);
+            color: var(--holo-amber);
+            white-space: nowrap;
+        }
+
+        .ship-state-pill.alert {
+            border-left-color: var(--alert-red);
+            background: rgba(255, 42, 0, 0.22);
+            color: #fff;
+            animation: blink-alert 1s infinite alternate;
+        }
+
+        .ship-info-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: rgba(var(--primary-bright-rgb), 0.78);
+        }
+
+        .info-val {
+            color: #fff;
+            margin-left: 3px;
+        }
+
+        .info-val.cyan { color: var(--shield-cyan); }
+        .info-val.alert { color: var(--alert-red); }
+
+        .pip-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 2px 8px;
+            border-left: 1px solid var(--line-dim);
+            border-right: 1px solid var(--line-dim);
+        }
+
+        .pip-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: rgba(var(--primary-bright-rgb), 0.8);
+        }
+
+        .pip-bars {
+            display: flex;
+            gap: 2px;
+        }
+
+        .pip-bar {
+            width: 5px;
+            height: 9px;
+            border: 1px solid rgba(var(--primary-rgb), 0.4);
+            background: transparent;
+        }
+
+        .pip-bar.full {
+            background: var(--holo-amber);
+            border-color: var(--holo-amber);
+            box-shadow: 0 0 5px var(--hud-glow);
+        }
+
+        .pip-bar.half {
+            background: linear-gradient(to top, var(--holo-amber) 50%, transparent 50%);
+            border-color: var(--holo-amber);
+        }
+
+        @keyframes blink-alert {
+            from { opacity: 0.7; }
+            to { opacity: 1; }
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
+
+        /* Compact Header Control Buttons */
+        .hdr-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: transparent;
+            border: 1px solid var(--line-dim);
+            color: rgba(var(--primary-bright-rgb), 0.8);
+            padding: 4px 9px;
+            font-family: var(--hud-font);
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .hdr-btn:hover { border-color: var(--holo-orange); color: #fff; }
+        .hdr-btn:active { transform: scale(0.95); }
+
+        .hdr-btn.active {
+            border-color: var(--holo-amber);
+            color: var(--holo-amber);
+            background: rgba(var(--primary-rgb), 0.14);
+        }
+
+        .hdr-btn.analysis {
+            border-color: var(--shield-cyan);
+            color: var(--shield-cyan);
+            background: rgba(0, 210, 255, 0.12);
+            box-shadow: 0 0 8px var(--hud-glow-cyan);
+        }
+
+        .btn-hud-mode-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--holo-orange);
+            box-shadow: 0 0 5px var(--holo-orange);
+        }
+
+        .hdr-btn.analysis .btn-hud-mode-dot {
+            background: var(--shield-cyan);
+            box-shadow: 0 0 5px var(--shield-cyan);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--alert-red);
+            box-shadow: 0 0 6px var(--alert-red);
+            margin-left: 2px;
+        }
+
+        .status-dot.online {
+            background-color: var(--ok-green);
+            box-shadow: 0 0 6px var(--ok-green);
+        }
+
+        .btn.urgent img {
+            animation: blink-alert 0.7s infinite alternate;
+            filter: drop-shadow(0 0 14px var(--alert-red)) brightness(1.8);
+        }
+
+        /* Cockpit Tabs */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: rgba(8, 11, 16, 0.9);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid rgba(var(--primary-rgb), 0.35);
+            border-bottom: 2px solid transparent;
+            color: rgba(var(--primary-bright-rgb), 0.75);
+            padding: 7px 20px;
+            font-family: var(--hud-font);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--holo-amber);
+            border-color: var(--holo-orange);
+        }
+
+        .tab-btn.active {
+            background: rgba(var(--primary-rgb), 0.16);
+            color: #fff;
+            border-color: var(--holo-amber);
+            border-bottom: 2px solid var(--holo-amber);
+            text-shadow: 0 0 8px var(--holo-orange);
+        }
+
+        /* HUD Container */
+        .hud-container {
+            display: flex;
+            flex: 1;
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 20px 22px 28px 22px;
+            z-index: 5;
+        }
+
+        .mode-content {
+            display: none;
+            width: 100%;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .mode-content.active {
+            display: grid;
+        }
+
+        /* Cockpit Console Section (clean framing, no heavy card clutter) */
+        .panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+            padding: 14px 12px 18px 12px;
+            border-top: 2px solid var(--line-dim);
+            border-bottom: 1px solid rgba(var(--primary-rgb), 0.12);
+            background: linear-gradient(180deg, rgba(var(--primary-rgb), 0.03) 0%, transparent 100%);
+            position: relative;
+        }
+
+        .panel-title {
+            color: rgba(var(--primary-bright-rgb), 0.85);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-align: center;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(var(--primary-rgb), 0.18);
+        }
+
+        .panel-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 16px 20px;
+        }
+
+        /* Icon-Sized Buttons (no oversized box around the icon) */
+        .btn {
+            background: transparent;
+            border: none;
+            padding: 2px;
+            width: 76px;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 6px;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.1s ease;
+        }
+
+        .btn::after {
+            content: "";
+            width: 0;
+            height: 2px;
+            background: var(--holo-amber);
+            box-shadow: 0 0 8px var(--holo-amber);
+            transition: width 0.15s ease;
+        }
+
+        .btn.is-on::after {
+            width: 44px;
+        }
+
+        /* Live Toggle Status LED */
+        .btn.toggle-btn::before {
+            content: "";
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(var(--primary-rgb), 0.25);
+            border: 1px solid rgba(var(--primary-rgb), 0.5);
+            transition: background 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn.toggle-btn.is-on::before {
+            background: var(--ok-green);
+            border-color: #fff;
+            box-shadow: 0 0 8px var(--ok-green);
+        }
+
+        .btn.btn-alert.toggle-btn.is-on::before {
+            background: var(--alert-red);
+            box-shadow: 0 0 8px var(--alert-red);
+        }
+
+        .btn:active, .btn.active-state {
+            transform: scale(0.92);
+        }
+
+        .btn img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 4px rgba(var(--primary-rgb), 0.45));
+            pointer-events: none;
+            transition: filter 0.12s ease;
+        }
+
+        .btn span {
+            font-size: 0.64rem;
+            color: rgba(var(--primary-bright-rgb), 0.88);
+            letter-spacing: 1.2px;
+            pointer-events: none;
+            text-align: center;
+            font-weight: 700;
+            line-height: 1.15;
+            transition: color 0.12s ease, text-shadow 0.12s ease;
+        }
+
+        .btn:hover img {
+            filter: drop-shadow(0 0 8px var(--holo-orange)) brightness(1.25);
+        }
+
+        .btn:active img, .btn.active-state img, .btn.is-on img {
+            filter: drop-shadow(0 0 14px var(--holo-amber)) brightness(1.65);
+        }
+
+        .btn:active span, .btn.active-state span, .btn.is-on span {
+            color: #fff;
+            text-shadow: 0 0 8px var(--holo-orange);
+        }
+
+        /* Alert Buttons (Red) */
+        .btn-alert::after {
+            background: var(--alert-red);
+            box-shadow: 0 0 8px var(--alert-red);
+        }
+        .btn-alert img { filter: drop-shadow(0 0 4px rgba(255, 42, 0, 0.55)); }
+        .btn-alert span { color: var(--alert-red); }
+        .btn-alert:hover img { filter: drop-shadow(0 0 8px var(--alert-red)) brightness(1.3); }
+        .btn-alert:active img, .btn-alert.active-state img, .btn-alert.is-on img {
+            filter: drop-shadow(0 0 15px var(--alert-red)) brightness(1.75);
+        }
+        .btn-alert:active span, .btn-alert.active-state span, .btn-alert.is-on span {
+            color: #fff;
+            text-shadow: 0 0 8px var(--alert-red);
+        }
+
+        /* Shield / Analysis Buttons (Cyan) */
+        .btn-shield::after, .btn-cyan.is-on::after {
+            background: var(--shield-cyan);
+            box-shadow: 0 0 8px var(--shield-cyan);
+        }
+        .btn-shield img { filter: drop-shadow(0 0 4px rgba(0, 210, 255, 0.55)); }
+        .btn-shield span { color: var(--shield-cyan); }
+        .btn-shield:hover img { filter: drop-shadow(0 0 8px var(--shield-cyan)) brightness(1.3); }
+        .btn-shield:active img, .btn-shield.active-state img, .btn-shield.is-on img,
+        .btn-cyan.is-on img {
+            filter: drop-shadow(0 0 14px var(--shield-cyan)) brightness(1.6);
+        }
+        .btn-shield:active span, .btn-shield.active-state span, .btn-shield.is-on span,
+        .btn-cyan.is-on span {
+            color: #fff;
+            text-shadow: 0 0 8px var(--shield-cyan);
+        }
+
+        /* Settings UI */
+        .settings-panel {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .settings-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .settings-search {
+            flex: 1;
+            min-width: 200px;
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid var(--line-dim);
+            color: #fff;
+            padding: 9px 12px;
+            font-family: var(--hud-font);
+            font-size: 0.78rem;
+            letter-spacing: 1.5px;
+            outline: none;
+            text-transform: uppercase;
+        }
+
+        .settings-search::placeholder { color: rgba(var(--primary-rgb), 0.45); }
+        .settings-search:focus { border-color: var(--holo-amber); }
+
+        .settings-reset-btn {
+            background: transparent;
+            border: 1px solid var(--alert-red);
+            color: var(--alert-red);
+            padding: 9px 16px;
+            font-family: var(--hud-font);
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+        }
+
+        .settings-reset-btn.confirming {
+            background: var(--alert-red);
+            color: #fff;
+        }
+
+        .settings-groups {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .settings-group {
+            border-top: 1px solid var(--line-dim);
+            padding-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .settings-group-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--holo-amber);
+            margin-bottom: 4px;
+        }
+
+        .settings-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 10px;
+            border-bottom: 1px solid rgba(var(--primary-rgb), 0.12);
+        }
+
+        .settings-label-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .settings-row-name {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--holo-orange);
+            letter-spacing: 1.2px;
+        }
+
+        .settings-row-id {
+            font-size: 0.58rem;
+            color: rgba(var(--primary-rgb), 0.45);
+        }
+
+        .settings-btn {
+            background: transparent;
+            color: var(--holo-amber);
+            border: 1px solid var(--line-dim);
+            padding: 6px 12px;
+            font-family: var(--hud-font);
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            min-width: 115px;
+            text-align: center;
+        }
+
+        .settings-btn:hover { border-color: var(--holo-amber); }
+        .settings-btn.listening {
+            background: var(--alert-red);
+            color: #fff;
+            border-color: var(--alert-red);
+        }
+
+        /* Bottom Cockpit Dock (Route / Signals / Bounties) */
+        .bottom-dock {
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto 14px auto;
+            padding: 0 22px;
+            z-index: 5;
+        }
+
+        .dock-box {
+            border-top: 2px solid var(--line-dim);
+            border-bottom: 1px solid rgba(var(--primary-rgb), 0.16);
+            background: linear-gradient(180deg, rgba(var(--primary-rgb), 0.04) 0%, rgba(5, 7, 10, 0.75) 100%);
+            padding: 10px 14px 12px 14px;
+        }
+
+        .dock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(var(--primary-rgb), 0.16);
+        }
+
+        .dock-tabs {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dock-tab {
+            background: transparent;
+            border: 1px solid var(--line-dim);
+            color: rgba(var(--primary-bright-rgb), 0.7);
+            padding: 5px 12px;
+            font-family: var(--hud-font);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+        }
+
+        .dock-tab.active {
+            border-color: var(--holo-amber);
+            color: #fff;
+            background: rgba(var(--primary-rgb), 0.16);
+        }
+
+        .dock-meta {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--holo-amber);
+        }
+
+        .dock-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .dock-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border: 1px solid rgba(var(--primary-rgb), 0.22);
+            background: rgba(0, 0, 0, 0.4);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+
+        .dock-tag {
+            font-size: 0.6rem;
+            padding: 2px 5px;
+            border: 1px solid var(--holo-amber);
+            color: var(--holo-amber);
+        }
+
+        .dock-tag.scoop {
+            border-color: var(--shield-cyan);
+            color: var(--shield-cyan);
+        }
+
+        .dock-tag.threat {
+            border-color: var(--alert-red);
+            color: var(--alert-red);
+        }
+
+        .dock-empty {
+            font-size: 0.68rem;
+            color: rgba(var(--primary-bright-rgb), 0.5);
+            letter-spacing: 1.5px;
+            padding: 6px 2px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            right: 20px;
+            z-index: 90;
+            background: rgba(5, 7, 10, 0.96);
+            border: 1px solid var(--holo-amber);
+            color: var(--holo-amber);
+            padding: 10px 16px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.error { border-color: var(--alert-red); color: #fff; }
+
+        /* --- MAP & ROUTE KEYPAD OVERLAY --- */
+        .map-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            top: 0;
+            z-index: 40;
+            background: rgba(5, 7, 10, 0.96);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 16px 20px 26px 20px;
+        }
+
+        .map-overlay.active {
+            display: flex;
+        }
+
+        .map-overlay-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--line-bright);
+        }
+
+        .map-overlay-title {
+            font-size: 0.85rem;
+            font-weight: 900;
+            letter-spacing: 2.5px;
+            color: var(--holo-amber);
+            text-shadow: 0 0 8px var(--hud-glow);
+        }
+
+        .map-overlay-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 22px;
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        .map-dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 68px);
+            grid-template-rows: repeat(3, 68px);
+            gap: 6px;
+            justify-content: center;
+            margin: 4px auto 10px auto;
+        }
+
+        .map-dpad .btn {
+            width: 68px;
+            gap: 3px;
+        }
+
+        .map-dpad .btn img {
+            width: 46px;
+            height: 46px;
+        }
+
+        .dpad-up { grid-column: 2; grid-row: 1; }
+        .dpad-left { grid-column: 1; grid-row: 2; }
+        .dpad-center { grid-column: 2; grid-row: 2; }
+        .dpad-right { grid-column: 3; grid-row: 2; }
+        .dpad-down { grid-column: 2; grid-row: 3; }
+
+        /* Route Keypad */
+        .route-display-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--holo-orange);
+            padding: 8px 12px;
+        }
+
+        .route-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-family: var(--hud-font);
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            outline: none;
+            text-transform: uppercase;
+        }
+
+        .route-input::placeholder {
+            color: rgba(var(--primary-rgb), 0.4);
+            font-size: 0.78rem;
+        }
+
+        .keypad-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .keypad-row {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .k-btn {
+            flex: 1;
+            min-width: 28px;
+            max-width: 48px;
+            height: 40px;
+            background: rgba(var(--primary-rgb), 0.07);
+            border: 1px solid rgba(var(--primary-rgb), 0.35);
+            color: var(--holo-amber);
+            font-family: var(--hud-font);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.08s ease;
+        }
+
+        .k-btn:active {
+            background: var(--holo-orange);
+            color: #000;
+            transform: scale(0.94);
+        }
+
+        .k-btn.wide {
+            max-width: none;
+            flex: 2;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+        }
+
+        .k-btn.action-send {
+            max-width: none;
+            flex: 2.2;
+            background: rgba(var(--primary-rgb), 0.22);
+            border-color: var(--holo-amber);
+            color: #fff;
+            font-size: 0.72rem;
+            letter-spacing: 1.5px;
+        }
+
+        .k-btn.action-del {
+            border-color: rgba(255, 42, 0, 0.55);
+            color: var(--alert-red);
+        }
+
+        .saved-routes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .route-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid var(--line-dim);
+            padding: 4px 9px;
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--holo-amber);
+            cursor: pointer;
+        }
+
+        .route-chip:hover { border-color: var(--holo-amber); }
+
+        .route-chip-del {
+            color: var(--alert-red);
+            font-weight: 900;
+            padding-left: 4px;
+        }
+
+        @media (max-width: 900px) {
+            .map-overlay-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* --- RESPONSIVE DESIGN --- */
+        /* Tablet & Large Touchscreens */
+        @media (min-width: 641px) and (max-width: 1280px), (pointer: coarse) and (min-width: 641px) {
+            .header {
+                padding: 10px 20px;
+                gap: 12px;
+            }
+            .ship-state-pill {
+                font-size: 0.78rem;
+                padding: 5px 12px;
+            }
+            .ship-info-group {
+                font-size: 0.74rem;
+                gap: 14px;
+            }
+            .pip-item {
+                font-size: 0.72rem;
+            }
+            .pip-bar {
+                width: 7px;
+                height: 12px;
+            }
+            .hdr-btn {
+                padding: 8px 14px;
+                font-size: 0.76rem;
+            }
+            .status-dot {
+                width: 10px;
+                height: 10px;
+            }
+            .tabs {
+                gap: 10px;
+                padding: 10px 16px;
+                flex-wrap: wrap;
+            }
+            .tab-btn {
+                padding: 11px 22px;
+                font-size: 0.88rem;
+            }
+            .hud-container {
+                padding: 22px 20px 32px 20px;
+            }
+            .panel {
+                padding: 16px 14px 20px 14px;
+                gap: 18px;
+            }
+            .panel-title {
+                font-size: 0.85rem;
+                letter-spacing: 3px;
+            }
+            .panel-grid {
+                gap: 20px 24px;
+            }
+            .btn {
+                width: 100px;
+                gap: 8px;
+            }
+            .btn img {
+                width: 86px;
+                height: 86px;
+            }
+            .btn span {
+                font-size: 0.76rem;
+                letter-spacing: 1.4px;
+            }
+            .btn.is-on::after {
+                width: 58px;
+                height: 3px;
+            }
+            /* Tablet Map Overlay */
+            .map-dpad {
+                grid-template-columns: repeat(3, 92px);
+                grid-template-rows: repeat(3, 92px);
+                gap: 10px;
+            }
+            .map-dpad .btn {
+                width: 92px;
+            }
+            .map-dpad .btn img {
+                width: 68px;
+                height: 68px;
+            }
+            .k-btn {
+                height: 54px;
+                max-width: 66px;
+                font-size: 0.96rem;
+            }
+            .k-btn.wide, .k-btn.action-send {
+                font-size: 0.84rem;
+            }
+            .route-input {
+                font-size: 1.05rem;
+            }
+            .route-chip {
+                padding: 7px 12px;
+                font-size: 0.76rem;
+            }
+            /* Tablet Settings */
+            .settings-row {
+                padding: 10px 14px;
+            }
+            .settings-row-name {
+                font-size: 0.88rem;
+            }
+            .settings-btn {
+                padding: 10px 16px;
+                font-size: 0.84rem;
+                min-width: 135px;
+            }
+            .settings-search, .settings-reset-btn {
+                padding: 12px 16px;
+                font-size: 0.86rem;
+            }
+        }
+
+        /* Tablet Portrait: 2-column balanced layout */
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .mode-content {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+            .mode-content > .panel:nth-child(3) {
+                grid-column: 1 / -1;
+            }
+            .settings-groups {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .mode-content {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+            .settings-groups {
+                grid-template-columns: 1fr;
+            }
+            .header {
+                padding: 8px 12px;
+                justify-content: center;
+                gap: 8px;
+            }
+            .tabs {
+                gap: 6px;
+                padding: 6px 8px;
+                flex-wrap: wrap;
+            }
+            .tab-btn {
+                flex: 1 1 30%;
+                padding: 7px 6px;
+                font-size: 0.68rem;
+                letter-spacing: 1px;
+            }
+            .hud-container {
+                padding: 14px 10px 24px 10px;
+            }
+            .panel {
+                padding: 10px 8px 14px 8px;
+            }
+            .panel-grid {
+                gap: 14px 12px;
+            }
+            .btn {
+                width: 70px;
+            }
+            .btn img {
+                width: 54px;
+                height: 54px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="radar-bg"></div>
+
+    <div class="header-container">
+        <div class="header">
+            <div class="telemetry-strip">
+                <div class="ship-state-pill" id="ship-state-pill">STANDBY</div>
+
+                <div class="pip-group" title="Power Distributor (SYS / ENG / WEP)">
+                    <div class="pip-item">
+                        <span>SYS</span>
+                        <div class="pip-bars" id="pip-sys">
+                            <div class="pip-bar"></div><div class="pip-bar"></div><div class="pip-bar"></div><div class="pip-bar"></div>
+                        </div>
+                    </div>
+                    <div class="pip-item">
+                        <span>ENG</span>
+                        <div class="pip-bars" id="pip-eng">
+                            <div class="pip-bar"></div><div class="pip-bar"></div><div class="pip-bar"></div><div class="pip-bar"></div>
+                        </div>
+                    </div>
+                    <div class="pip-item">
+                        <span>WEP</span>
+                        <div class="pip-bars" id="pip-wep">
+                            <div class="pip-bar"></div><div class="pip-bar"></div><div class="pip-bar"></div><div class="pip-bar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ship-info-group">
+                    <span>SHD:<span class="info-val cyan" id="info-shields">--</span></span>
+                    <span>FUEL:<span class="info-val" id="info-fuel">--</span></span>
+                    <span>CARGO:<span class="info-val" id="info-cargo">--</span></span>
+                    <span id="info-extra" style="display:none;"><span class="info-val alert" id="info-extra-val"></span></span>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <button class="hdr-btn active" id="auto-switch-btn" title="Auto-Switch Interfaces from Game State">AUTO: ON</button>
+                <button class="hdr-btn" id="map-pad-toggle-btn" title="Open Map & Route Keypad">MAP</button>
+                <button class="hdr-btn" id="fullscreen-btn" onclick="toggleFullScreen()" title="Fullscreen">⛶</button>
+                <div class="status-dot" id="status-dot" title="Server Status: Offline"></div>
+            </div>
+        </div>
+
+        <!-- Cockpit Station Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-target="mode-ship">COCKPIT</button>
+            <button class="tab-btn" data-target="mode-combat">COMBAT</button>
+            <button class="tab-btn" data-target="mode-explore">SCAN &amp; NAV</button>
+            <button class="tab-btn" data-target="mode-surface">SRV / SLF</button>
+            <button class="tab-btn" data-target="mode-settings">SETTINGS</button>
+        </div>
+    </div>
+
+    <div class="hud-container">
+
+        <!-- COCKPIT MODE -->
+        <div id="mode-ship" class="mode-content active">
+            <div class="panel">
+                <div class="panel-title">FSD &amp; FLIGHT</div>
+                <div class="panel-grid">
+                    <div class="btn toggle-btn" data-key="j" data-icon-off="Icons/Ship/JUMP_stby.png" data-icon-on="Icons/Ship/JUMP_on.png"><img src="Icons/Ship/JUMP_stby.png"><span>JUMP</span></div>
+                    <div class="btn toggle-btn" data-key="k" data-icon-off="Icons/Ship/CRUISE_stby.png" data-icon-on="Icons/Ship/CRUISE_on.png"><img src="Icons/Ship/CRUISE_stby.png"><span>CRUISE</span></div>
+                    <div class="btn" data-key="tab"><img src="Icons/PIP/ENG.png"><span>BOOST</span></div>
+                    <div class="btn toggle-btn" data-key="z" data-icon-off="Icons/Ship/FLIGHT.png" data-icon-on="Icons/Ship/FLIGHT_on.png"><img src="Icons/Ship/FLIGHT.png"><span>ASSIST</span></div>
+                    <div class="btn toggle-btn" data-key="delete" data-icon-off="Icons/Ship/SILENT.png" data-icon-on="Icons/Ship/SILENT_on.png"><img src="Icons/Ship/SILENT.png"><span>SILENT</span></div>
+                    <div class="btn btn-cyan toggle-btn" data-key="hud_mode" data-icon-off="Icons/Mode/WEAPON.png" data-icon-on="Icons/Mode/ANALYSIS.png"><img src="Icons/Mode/WEAPON.png"><span>SCAN / FIGHT</span></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">SHIP SYSTEMS</div>
+                <div class="panel-grid">
+                    <div class="btn toggle-btn" data-key="l" data-icon-off="Icons/Ship/GEAR.png" data-icon-on="Icons/Ship/GEAR_on.png"><img src="Icons/Ship/GEAR.png"><span>GEAR</span></div>
+                    <div class="btn toggle-btn" data-key="home" data-icon-off="Icons/Ship/CARGO_SCOOP.png" data-icon-on="Icons/Ship/CARGO_SCOOP_on.png"><img src="Icons/Ship/CARGO_SCOOP.png"><span>SCOOP</span></div>
+                    <div class="btn toggle-btn" data-key="light" data-icon-off="Icons/Ship/LIGHT.png" data-icon-on="Icons/Ship/LIGHT_on.png"><img src="Icons/Ship/LIGHT.png"><span>LIGHTS</span></div>
+                    <div class="btn toggle-btn" data-key="i" data-icon-off="Icons/Ship/NIGHT_VISION.png" data-icon-on="Icons/Ship/NIGHT_VISION_on.png"><img src="Icons/Ship/NIGHT_VISION.png"><span>VISION</span></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">HUD PANELS</div>
+                <div class="panel-grid">
+                    <div class="btn" data-key="1" data-gui="2"><img src="Icons/Mode/PANEL_TARGET.png"><span>TARGET</span></div>
+                    <div class="btn" data-key="4" data-gui="1"><img src="Icons/Mode/PANEL_SHIP.png"><span>SYSTEM</span></div>
+                    <div class="btn" data-key="2" data-gui="3"><img src="Icons/Mode/PANEL_COM.png"><span>COMMS</span></div>
+                    <div class="btn" data-key="3" data-gui="4"><img src="Icons/Mode/ROLE.png"><span>ROLE</span></div>
+                    <div class="btn" data-key="m" data-gui="6"><img src="Icons/Mode/MODE_GAL_on.png"><span>GAL MAP</span></div>
+                    <div class="btn" data-key="o" data-gui="7"><img src="Icons/Mode/MODE_SYS_on.png"><span>SYS MAP</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMBAT MODE -->
+        <div id="mode-combat" class="mode-content">
+            <div class="panel">
+                <div class="panel-title">TARGETING</div>
+                <div class="panel-grid">
+                    <div class="btn" data-key="g"><img src="Icons/Target/TARGET_NEXT.png"><span>NEXT TGT</span></div>
+                    <div class="btn" data-key="prev"><img src="Icons/Target/TARGET_PREV.png"><span>PREV TGT</span></div>
+                    <div class="btn btn-alert" data-key="h"><img src="Icons/Target/TARGET_HOSTILE_NEXT.png"><span>HOSTILE</span></div>
+                    <div class="btn btn-alert" data-key="y"><img src="Icons/Target/TARGET_THREAT_ALERT.png"><span>THREAT</span></div>
+                    <div class="btn" data-key="sub"><img src="Icons/Target/TARGET_SUB_NEXT.png"><span>NEXT SUB</span></div>
+                    <div class="btn" data-key="prev_sub"><img src="Icons/Target/TARGET_SUB_NEXT.png" style="transform: scaleX(-1);"><span>PREV SUB</span></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">POWER DISTRIBUTOR (1:1)</div>
+                <div class="panel-grid">
+                    <div class="btn" data-key="left"><img src="Icons/PIP/SYS.png"><span>SYS +1</span></div>
+                    <div class="btn" data-key="up"><img src="Icons/PIP/ENG.png"><span>ENG +1</span></div>
+                    <div class="btn" data-key="right"><img src="Icons/PIP/WEP.png"><span>WEP +1</span></div>
+                    <div class="btn" data-key="down"><img src="Icons/PIP/RESET.png"><span>PIP RESET</span></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">WEAPONS &amp; DEFENSE</div>
+                <div class="panel-grid">
+                    <div class="btn btn-alert toggle-btn" data-key="u" data-icon-off="Icons/Ship/HARDPOINTS.png" data-icon-on="Icons/Ship/HARDPOINTS_on.png"><img src="Icons/Ship/HARDPOINTS.png"><span>WEAPONS</span></div>
+                    <div class="btn btn-shield" data-key="b"><img src="Icons/Countermeasures/SHIELD_CELL.png"><span>SHIELD</span></div>
+                    <div class="btn" data-key="c"><img src="Icons/Countermeasures/CHAFF.png"><span>CHAFF</span></div>
+                    <div class="btn" data-key="v"><img src="Icons/Countermeasures/HEAT_SINK.png"><span>HEAT SINK</span></div>
+                    <div class="btn" data-key="ecm"><img src="Icons/Countermeasures/ECM.png"><span>ECM</span></div>
+                    <div class="btn btn-cyan toggle-btn" data-key="hud_mode" data-icon-off="Icons/Mode/WEAPON.png" data-icon-on="Icons/Mode/ANALYSIS.png"><img src="Icons/Mode/WEAPON.png"><span>SCAN / FIGHT</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCAN & NAV MODE -->
+        <div id="mode-explore" class="mode-content">
+            <div class="panel">
+                <div class="panel-title">SCANNER (FSS)</div>
+                <div class="panel-grid">
+                    <div class="btn btn-cyan toggle-btn" data-key="hud_mode" data-icon-off="Icons/Mode/WEAPON.png" data-icon-on="Icons/Mode/ANALYSIS.png"><img src="Icons/Mode/WEAPON.png"><span>SCAN / FIGHT</span></div>
+                    <div class="btn" data-key="mouse1"><img src="Icons/FSS/SCAN.png"><span>SCAN</span></div>
+                    <div class="btn" data-key="'"><img src="Icons/FSS/IN.png"><span>FSS IN</span></div>
+                    <div class="btn" data-key="backspace"><img src="Icons/FSS/OUT.png"><span>FSS OUT</span></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">TUNING &amp; ZOOM</div>
+                <div class="panel-grid">
+                    <div class="btn" data-key="q"><img src="Icons/FSS/TUNE_LEFT.png"><span>TUNE L</span></div>
+                    <div class="btn" data-key="e"><img src="Icons/FSS/TUNE_RIGHT.png"><span>TUNE R</span></div>
+                    <div class="btn" data-key="zoom_in"><img src="Icons/FSS/ZOOM_IN.png"><span>ZOOM IN</span></div>
+                    <div class="btn" data-key="zoom_out"><img src="Icons/FSS/ZOOM_OUT.png"><span>ZOOM OUT</span></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">NAVIGATION &amp; CAM</div>
+                <div class="panel-grid">
+                    <div class="btn" data-key="route_next"><img src="Icons/Target/TARGET_ROUTE.png"><span>NEXT ROUTE</span></div>
+                    <div class="btn" data-key="m" data-gui="6"><img src="Icons/Mode/MODE_GAL_on.png"><span>GAL MAP</span></div>
+                    <div class="btn" data-key="o" data-gui="7"><img src="Icons/Mode/MODE_SYS_on.png"><span>SYS MAP</span></div>
+                    <div class="btn toggle-btn" data-key="cam_toggle" data-icon-off="Icons/Mode/MODE_CAM_off.png" data-icon-on="Icons/Mode/MODE_CAM_on.png"><img src="Icons/Mode/MODE_CAM_off.png"><span>CAMERA</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SRV & FIGHTER (SLF) MODE -->
+        <div id="mode-surface" class="mode-content">
+            <div class="panel">
+                <div class="panel-title">SRV CONTROLS</div>
+                <div class="panel-grid">
+                    <div class="btn toggle-btn" data-key="srv_brake" data-icon-off="Icons/Ship/SRV_BRAKE.png" data-icon-on="Icons/Ship/SRV_BRAKE_on.png"><img src="Icons/Ship/SRV_BRAKE.png"><span>BRAKE</span></div>
+                    <div class="btn toggle-btn" data-key="srv_assist" data-icon-off="Icons/Ship/SRV_DRIVE.png" data-icon-on="Icons/Ship/SRV_DRIVE_on.png"><img src="Icons/Ship/SRV_DRIVE.png"><span>DRIVE AST</span></div>
+                    <div class="btn toggle-btn" data-key="srv_turret" data-icon-off="Icons/Ship/SRV_TURRET.png" data-icon-on="Icons/Ship/SRV_TURRET_on.png"><img src="Icons/Ship/SRV_TURRET.png"><span>TURRET</span></div>
+                    <div class="btn" data-key="ship_recall"><img src="Icons/Ship/SHIP_CALL.png"><span>RECALL</span></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">SURFACE SYSTEMS</div>
+                <div class="panel-grid">
+                    <div class="btn toggle-btn" data-key="home" data-icon-off="Icons/Ship/CARGO_SCOOP.png" data-icon-on="Icons/Ship/CARGO_SCOOP_on.png"><img src="Icons/Ship/CARGO_SCOOP.png"><span>SCOOP</span></div>
+                    <div class="btn toggle-btn" data-key="light" data-icon-off="Icons/Ship/LIGHT.png" data-icon-on="Icons/Ship/LIGHT_on.png"><img src="Icons/Ship/LIGHT.png"><span>LIGHTS</span></div>
+                    <div class="btn toggle-btn" data-key="i" data-icon-off="Icons/Ship/NIGHT_VISION.png" data-icon-on="Icons/Ship/NIGHT_VISION_on.png"><img src="Icons/Ship/NIGHT_VISION.png"><span>VISION</span></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">FIGHTER (SLF)</div>
+                <div class="panel-grid">
+                    <div class="btn btn-alert" data-key="slf_attack"><img src="Icons/Fighter/ATTACK.png"><span>ATTACK</span></div>
+                    <div class="btn btn-shield" data-key="slf_defend"><img src="Icons/Fighter/DEFEND.png"><span>DEFEND</span></div>
+                    <div class="btn" data-key="slf_follow"><img src="Icons/Fighter/FOLLOW.png"><span>FOLLOW</span></div>
+                    <div class="btn" data-key="slf_hold"><img src="Icons/Fighter/HOLD.png"><span>HOLD</span></div>
+                    <div class="btn" data-key="slf_recall"><img src="Icons/Fighter/RECALL.png"><span>DOCK SLF</span></div>
+                    <div class="btn" data-key="slf_switch"><img src="Icons/Fighter/SWITCH.png"><span>SWITCH</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS MODE -->
+        <div id="mode-settings" class="mode-content">
+            <div class="panel settings-panel" style="margin-bottom: 12px;">
+                <div class="panel-title">HUD COLOR THEME</div>
+                <div class="settings-toolbar" style="flex-wrap: wrap; gap: 10px; align-items: center;">
+                    <div id="theme-presets" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                        <button class="hdr-btn theme-chip" data-theme="cyan">ICE CYAN</button>
+                        <button class="hdr-btn theme-chip" data-theme="amber">AMBER</button>
+                        <button class="hdr-btn theme-chip" data-theme="crimson">CRIMSON</button>
+                        <button class="hdr-btn theme-chip" data-theme="emerald">EMERALD</button>
+                        <button class="hdr-btn theme-chip" data-theme="white">STEALTH</button>
+                        <label class="hdr-btn" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                            <span>CUSTOM</span>
+                            <input type="color" id="theme-custom-picker" value="#00c3ff" style="width:22px; height:18px; border:none; background:transparent; cursor:pointer; padding:0;">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel settings-panel">
+                <div class="panel-title">KEYBINDS CONFIGURATION (CLICK TO REBIND • ESC TO CANCEL)</div>
+                <div class="settings-toolbar">
+                    <input type="text" id="settings-search" class="settings-search" placeholder="SEARCH ACTION OR KEY...">
+                    <button id="settings-import-btn" class="settings-btn" style="min-width:auto;">IMPORT ED BINDS</button>
+                    <button id="settings-reset-btn" class="settings-reset-btn">RESET DEFAULTS</button>
+                </div>
+                <div id="settings-list" class="settings-groups">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BOTTOM TELEMETRY DOCK (ROUTE / SIGNALS / BOUNTIES) -->
+    <div class="bottom-dock">
+        <div class="dock-box">
+            <div class="dock-header">
+                <div class="dock-tabs">
+                    <button class="dock-tab active" data-dock="route">ROUTE</button>
+                    <button class="dock-tab" data-dock="signals">SIGNALS</button>
+                    <button class="dock-tab" data-dock="bounties">BOUNTIES</button>
+                    <button class="dock-tab" data-dock="escape" style="color: var(--alert-red);">ESCAPE</button>
+                </div>
+                <div class="dock-meta" id="dock-meta">SYS: --</div>
+            </div>
+            <div class="dock-list" id="dock-list">
+                <div class="dock-empty">WAITING FOR GAME TELEMETRY...</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- GALAXY / SYSTEM MAP OVERLAY -->
+    <div id="map-overlay" class="map-overlay">
+        <div class="map-overlay-header">
+            <div class="map-overlay-title" id="map-overlay-title">MAP NAVIGATION &amp; ROUTE CONSOLE</div>
+            <button class="hdr-btn" id="map-overlay-close">CLOSE</button>
+        </div>
+
+        <div class="map-overlay-grid">
+            <!-- Left: Map Movement & Camera -->
+            <div class="panel">
+                <div class="panel-title">MAP MOVEMENT &amp; SELECTION</div>
+                <div class="map-dpad">
+                    <div class="btn dpad-up" data-key="w"><img src="Icons/Map/UP_dbl.png"><span>UP</span></div>
+                    <div class="btn dpad-left" data-key="a"><img src="Icons/Map/LEFT_bl.png"><span>LEFT</span></div>
+                    <div class="btn dpad-center" data-key="ui_enter"><img src="Icons/UI/SELECT_wt.png"><span>SELECT</span></div>
+                    <div class="btn dpad-right" data-key="d"><img src="Icons/Map/RIGHT_bl.png"><span>RIGHT</span></div>
+                    <div class="btn dpad-down" data-key="s"><img src="Icons/Map/DOWN_dbl.png"><span>DOWN</span></div>
+                </div>
+
+                <div class="panel-grid">
+                    <div class="btn" data-key="zoom_in"><img src="Icons/Map/ZOOM_IN_bl.png"><span>ZOOM IN</span></div>
+                    <div class="btn" data-key="zoom_out"><img src="Icons/Map/ZOOM_OUT_bl.png"><span>ZOOM OUT</span></div>
+                    <div class="btn" data-key="r"><img src="Icons/Map/PITCH_1_dbl.png"><span>PITCH +</span></div>
+                    <div class="btn" data-key="f"><img src="Icons/Map/PITCH_2_dbl.png"><span>PITCH -</span></div>
+                    <div class="btn" data-key="q"><img src="Icons/Map/YAW_1_dbl.png"><span>YAW L</span></div>
+                    <div class="btn" data-key="e"><img src="Icons/Map/YAW_2_dbl.png"><span>YAW R</span></div>
+                    <div class="btn" data-key="tab"><img src="Icons/UI/TAB_gr.png"><span>TAB</span></div>
+                    <div class="btn" data-key="backspace"><img src="Icons/UI/BACK_wt.png"><span>BACK</span></div>
+                </div>
+            </div>
+
+            <!-- Right: Route / System Name Keypad -->
+            <div class="panel">
+                <div class="panel-title">ROUTE / SYSTEM KEYPAD</div>
+                <div class="route-display-wrap">
+                    <input type="text" id="route-input" class="route-input" placeholder="ENTER SYSTEM NAME...">
+                    <button class="k-btn action-del" id="route-save-btn" style="max-width:74px; font-size:0.64rem; border-color:var(--line-bright); color:var(--holo-amber);">+ SAVE</button>
+                </div>
+
+                <div class="keypad-grid" id="route-keypad">
+                    <div class="keypad-row">
+                        <button class="k-btn" data-char="1">1</button><button class="k-btn" data-char="2">2</button><button class="k-btn" data-char="3">3</button><button class="k-btn" data-char="4">4</button><button class="k-btn" data-char="5">5</button><button class="k-btn" data-char="6">6</button><button class="k-btn" data-char="7">7</button><button class="k-btn" data-char="8">8</button><button class="k-btn" data-char="9">9</button><button class="k-btn" data-char="0">0</button>
+                    </div>
+                    <div class="keypad-row">
+                        <button class="k-btn" data-char="Q">Q</button><button class="k-btn" data-char="W">W</button><button class="k-btn" data-char="E">E</button><button class="k-btn" data-char="R">R</button><button class="k-btn" data-char="T">T</button><button class="k-btn" data-char="Y">Y</button><button class="k-btn" data-char="U">U</button><button class="k-btn" data-char="I">I</button><button class="k-btn" data-char="O">O</button><button class="k-btn" data-char="P">P</button>
+                    </div>
+                    <div class="keypad-row">
+                        <button class="k-btn" data-char="A">A</button><button class="k-btn" data-char="S">S</button><button class="k-btn" data-char="D">D</button><button class="k-btn" data-char="F">F</button><button class="k-btn" data-char="G">G</button><button class="k-btn" data-char="H">H</button><button class="k-btn" data-char="J">J</button><button class="k-btn" data-char="K">K</button><button class="k-btn" data-char="L">L</button><button class="k-btn" data-char="-">-</button>
+                    </div>
+                    <div class="keypad-row">
+                        <button class="k-btn" data-char="Z">Z</button><button class="k-btn" data-char="X">X</button><button class="k-btn" data-char="C">C</button><button class="k-btn" data-char="V">V</button><button class="k-btn" data-char="B">B</button><button class="k-btn" data-char="N">N</button><button class="k-btn" data-char="M">M</button><button class="k-btn wide action-del" id="kp-bksp">⌫</button>
+                    </div>
+                    <div class="keypad-row">
+                        <button class="k-btn wide action-del" id="kp-clear">CLEAR</button>
+                        <button class="k-btn wide" data-char=" ">SPACE</button>
+                        <button class="k-btn action-send" id="kp-send">PASTE</button>
+                        <button class="k-btn action-send" id="kp-send-enter">ENTER ↵</button>
+                    </div>
+                </div>
+
+                <div class="panel-title" style="margin-top: 6px;">SAVED ROUTES</div>
+                <div class="saved-routes" id="saved-routes"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- TOAST NOTIFICATIONS ---
+        let toastTimer = null;
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.toggle('error', isError);
+            toast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+        }
+
+        // --- TABS & AUTO-SWITCH LOGIC ---
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const modeContents = document.querySelectorAll('.mode-content');
+        let currentTabId = 'mode-ship';
+
+        function switchToTab(targetId) {
+            if (!targetId || currentTabId === targetId) return;
+            const targetBtn = document.querySelector(`.tab-btn[data-target="${targetId}"]`);
+            const targetContent = document.getElementById(targetId);
+            if (!targetBtn || !targetContent) return;
+
+            if (isListeningForBind) cancelListening();
+            tabBtns.forEach(t => t.classList.remove('active'));
+            targetBtn.classList.add('active');
+            modeContents.forEach(c => c.classList.remove('active'));
+            targetContent.classList.add('active');
+            currentTabId = targetId;
+        }
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchToTab(btn.getAttribute('data-target'));
+                if (navigator.vibrate) navigator.vibrate(20);
+            });
+        });
+
+        const AUTO_SWITCH_KEY = 'ed_mfd_auto_switch';
+        let autoSwitchEnabled = localStorage.getItem(AUTO_SWITCH_KEY) !== 'false';
+        const autoSwitchBtn = document.getElementById('auto-switch-btn');
+
+        function updateAutoSwitchUI() {
+            if (!autoSwitchBtn) return;
+            autoSwitchBtn.classList.toggle('active', autoSwitchEnabled);
+            autoSwitchBtn.textContent = autoSwitchEnabled ? 'AUTO: ON' : 'AUTO: OFF';
+        }
+        updateAutoSwitchUI();
+
+        if (autoSwitchBtn) {
+            autoSwitchBtn.addEventListener('click', () => {
+                autoSwitchEnabled = !autoSwitchEnabled;
+                localStorage.setItem(AUTO_SWITCH_KEY, String(autoSwitchEnabled));
+                updateAutoSwitchUI();
+                showToast(autoSwitchEnabled ? 'AUTO-SWITCH ENABLED' : 'AUTO-SWITCH DISABLED');
+            });
+        }
+
+        // --- FULLSCREEN LOGIC ---
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+        function toggleFullScreen() {
+            const doc = document.documentElement;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (doc.requestFullscreen) doc.requestFullscreen();
+                else if (doc.webkitRequestFullscreen) doc.webkitRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) doc.webkitExitFullscreen();
+            }
+        }
+        document.addEventListener('fullscreenchange', () => {
+            if (fullscreenBtn) fullscreenBtn.textContent = document.fullscreenElement ? '✕' : '⛶';
+        });
+
+        // --- WEBSOCKET & TELEMETRY LOGIC ---
+        const PC_IP = (window.location.hostname === "" || window.location.hostname === "localhost") ? "127.0.0.1" : window.location.hostname;
+        const WS_PORT = 8765;
+        let socket;
+        let reconnectInterval;
+
+        const statusDot = document.getElementById('status-dot');
+        const shipStatePill = document.getElementById('ship-state-pill');
+        const infoShields = document.getElementById('info-shields');
+        const infoFuel = document.getElementById('info-fuel');
+        const infoCargo = document.getElementById('info-cargo');
+        const infoExtra = document.getElementById('info-extra');
+        const infoExtraVal = document.getElementById('info-extra-val');
+
+        function renderPipBars(elementId, halfPips) {
+            const container = document.getElementById(elementId);
+            if (!container) return;
+            const bars = container.querySelectorAll('.pip-bar');
+            bars.forEach((bar, idx) => {
+                bar.classList.remove('full', 'half');
+                const fullThreshold = (idx + 1) * 2;
+                const halfThreshold = idx * 2 + 1;
+                if (halfPips >= fullThreshold) bar.classList.add('full');
+                else if (halfPips >= halfThreshold) bar.classList.add('half');
+            });
+        }
+
+        function setButtonState(key, state) {
+            const btns = document.querySelectorAll(`.btn[data-key="${key}"]`);
+            btns.forEach(btn => {
+                if (btn.classList.contains('toggle-btn')) {
+                    const img = btn.querySelector('img');
+                    const iconOff = btn.getAttribute('data-icon-off');
+                    const iconOn = btn.getAttribute('data-icon-on');
+                    btn.dataset.toggled = state ? "true" : "false";
+                    btn.classList.toggle('is-on', !!state);
+                    if (img) {
+                        if (state && iconOn) img.src = iconOn;
+                        else if (!state && iconOff) img.src = iconOff;
+                    }
+                }
+            });
+        }
+
+        function updateUIFromStatus(data) {
+            if (!data) return;
+
+            if (Array.isArray(data.Pips) && data.Pips.length === 3) {
+                renderPipBars('pip-sys', data.Pips[0]);
+                renderPipBars('pip-eng', data.Pips[1]);
+                renderPipBars('pip-wep', data.Pips[2]);
+            }
+
+            if (data.Fuel && data.Fuel.FuelMain !== undefined && infoFuel) {
+                infoFuel.textContent = `${data.Fuel.FuelMain.toFixed(1)}T`;
+            }
+
+            if (data.Cargo !== undefined && infoCargo) {
+                infoCargo.textContent = `${Math.round(data.Cargo)}T`;
+            }
+
+            if (data.GuiFocus !== undefined) {
+                document.querySelectorAll('.btn[data-gui]').forEach(btn => {
+                    const guiVal = Number(btn.getAttribute('data-gui'));
+                    btn.classList.toggle('is-on', data.GuiFocus === guiVal);
+                });
+
+                const isMapOpen = (data.GuiFocus === 6 || data.GuiFocus === 7 || data.GuiFocus === 8);
+                if (autoSwitchEnabled) {
+                    if (isMapOpen) {
+                        const mapLabel = data.GuiFocus === 6 ? 'GALAXY MAP' : (data.GuiFocus === 8 ? 'ORRERY MAP' : 'SYSTEM MAP');
+                        openMapOverlay(mapLabel, true);
+                    } else if (autoOpenedMap) {
+                        closeMapOverlay();
+                    }
+                }
+            }
+
+            if (data.Flags === undefined) return;
+            const flags = data.Flags;
+
+            const isDocked = (flags & 1) !== 0;
+            const isLanded = (flags & 2) !== 0;
+            const isGearDown = (flags & 4) !== 0;
+            const isShieldsUp = (flags & 8) !== 0;
+            const isSupercruise = (flags & 16) !== 0;
+            const isFAOff = (flags & 32) !== 0;
+            const isHardpoints = (flags & 64) !== 0;
+            const isLights = (flags & 256) !== 0;
+            const isScoop = (flags & 512) !== 0;
+            const isSilent = (flags & 1024) !== 0;
+            const isSrvHandbrake = (flags & 4096) !== 0;
+            const isSrvTurret = (flags & 8192) !== 0;
+            const isSrvDriveAssist = (flags & 32768) !== 0;
+            const isMassLocked = (flags & 65536) !== 0;
+            const isFsdCharging = (flags & 131072) !== 0;
+            const isFsdCooldown = (flags & 262144) !== 0;
+            const isLowFuel = (flags & 524288) !== 0;
+            const isOverheating = (flags & 1048576) !== 0;
+            const isInDanger = (flags & 4194304) !== 0;
+            const isInterdicted = (flags & 8388608) !== 0;
+            const isInFighter = (flags & 33554432) !== 0;
+            const isInSRV = (flags & 67108864) !== 0;
+            const isAnalysis = (flags & 134217728) !== 0;
+            const isVision = (flags & 268435456) !== 0;
+
+            // Single clear Ship State
+            let stateText = 'NORMAL FLIGHT';
+            let stateAlert = false;
+            if (isInterdicted) { stateText = 'INTERDICTED'; stateAlert = true; }
+            else if (isOverheating) { stateText = 'OVERHEAT'; stateAlert = true; }
+            else if (isInDanger) { stateText = 'IN DANGER'; stateAlert = true; }
+            else if (isInSRV) { stateText = 'SRV'; }
+            else if (isInFighter) { stateText = 'FIGHTER'; }
+            else if (isDocked) { stateText = 'DOCKED'; }
+            else if (isLanded) { stateText = 'LANDED'; }
+            else if (isFsdCharging) { stateText = 'FSD CHARGING'; }
+            else if (isSupercruise) { stateText = 'SUPERCRUISE'; }
+            else if (isHardpoints) { stateText = 'COMBAT READY'; }
+
+            if (shipStatePill) {
+                shipStatePill.textContent = stateText;
+                shipStatePill.classList.toggle('alert', stateAlert);
+            }
+
+            if (infoShields) {
+                infoShields.textContent = isShieldsUp ? 'UP' : 'DOWN';
+                infoShields.classList.toggle('cyan', isShieldsUp);
+                infoShields.classList.toggle('alert', !isShieldsUp);
+            }
+
+            if (infoFuel) infoFuel.classList.toggle('alert', isLowFuel);
+
+            // Extra critical indicator (Mass Lock / Low Fuel / Wanted)
+            const extras = [];
+            if (isMassLocked) extras.push('MASS LOCK');
+            if (isLowFuel) extras.push('LOW FUEL');
+            if (data.LegalState && data.LegalState !== 'Clean') extras.push(data.LegalState.toUpperCase());
+            if (infoExtra && infoExtraVal) {
+                infoExtra.style.display = extras.length ? 'inline' : 'none';
+                infoExtraVal.textContent = extras.join(' • ');
+            }
+
+            // Highlight urgent defensive buttons
+            document.querySelectorAll('.btn[data-key="v"]').forEach(b => b.classList.toggle('urgent', isOverheating));
+            document.querySelectorAll('.btn[data-key="b"]').forEach(b => b.classList.toggle('urgent', !isShieldsUp && isInDanger));
+
+            // Smart Auto-Switch Tabs (paused while user is in SETTINGS)
+            if (autoSwitchEnabled && currentTabId !== 'mode-settings') {
+                if (isInSRV || isInFighter) {
+                    switchToTab('mode-surface');
+                } else if (data.GuiFocus === 9 || data.GuiFocus === 10) {
+                    switchToTab('mode-explore');
+                } else if (isHardpoints || isInterdicted || isInDanger) {
+                    switchToTab('mode-combat');
+                } else {
+                    switchToTab('mode-ship');
+                }
+            }
+
+            setButtonState('l', isGearDown);
+            setButtonState('k', isSupercruise);
+            setButtonState('j', isFsdCharging || isFsdCooldown);
+            setButtonState('z', isFAOff);
+            setButtonState('u', isHardpoints);
+            setButtonState('light', isLights);
+            setButtonState('home', isScoop);
+            setButtonState('delete', isSilent);
+            setButtonState('i', isVision);
+            setButtonState('hud_mode', isAnalysis);
+            setButtonState('srv_brake', isSrvHandbrake);
+            setButtonState('srv_turret', isSrvTurret);
+            setButtonState('srv_assist', isSrvDriveAssist);
+        }
+
+        function connectWebSocket() {
+            const wsUrl = `ws://${PC_IP}:${WS_PORT}`;
+            try {
+                socket = new WebSocket(wsUrl);
+                socket.onopen = () => {
+                    if (statusDot) {
+                        statusDot.classList.add('online');
+                        statusDot.title = 'Server Status: Online';
+                    }
+                    if (reconnectInterval) { clearInterval(reconnectInterval); reconnectInterval = null; }
+                };
+                socket.onmessage = (event) => {
+                    try {
+                        const payload = JSON.parse(event.data);
+                        if (payload.type === 'status') {
+                            updateUIFromStatus(payload.data);
+                        } else if (payload.type === 'telemetry') {
+                            latestTelemetry = payload.data || latestTelemetry;
+                            renderBottomDock();
+                        } else if (payload.type === 'escape_systems') {
+                            latestEscapeData = payload.data || { origin: null, systems: [], error: 'NO DATA' };
+                            escapeLoading = false;
+                            renderBottomDock();
+                        } else if (payload.type === 'keybinds') {
+                            currentKeybinds = Object.assign({}, defaultKeybindsFallback, payload.data);
+                            renderSettings();
+                        } else if (payload.type === 'ui_settings') {
+                            const cfg = payload.data || {};
+                            if (cfg.theme_id) {
+                                applyHudTheme(cfg.theme_id, cfg.custom_color || '#00c3ff', false);
+                            }
+                        }
+                    } catch (e) {
+                        console.error("Error parsing websocket message", e);
+                    }
+                };
+                socket.onclose = () => {
+                    setDisconnectedState();
+                    if (!reconnectInterval) reconnectInterval = setInterval(connectWebSocket, 2000);
+                };
+                socket.onerror = () => setDisconnectedState();
+            } catch (e) {
+                setDisconnectedState();
+                if (!reconnectInterval) reconnectInterval = setInterval(connectWebSocket, 2000);
+            }
+        }
+
+        function setDisconnectedState() {
+            if (statusDot) {
+                statusDot.classList.remove('online');
+                statusDot.title = 'Server Status: Offline';
+            }
+        }
+        connectWebSocket();
+
+        // --- TOUCH & BUTTON LOGIC ---
+        const buttons = document.querySelectorAll('.btn');
+
+        buttons.forEach(button => {
+            button.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                const key = button.getAttribute('data-key');
+                if (!key) return;
+
+                if (socket && socket.readyState === WebSocket.OPEN) {
+                    socket.send(JSON.stringify({ key: key }));
+                } else {
+                    showToast("SERVER OFFLINE", true);
+                }
+
+                if (navigator.vibrate) navigator.vibrate(35);
+                button.classList.add('active-state');
+
+                if (button.classList.contains('toggle-btn')) {
+                    const nextState = button.dataset.toggled !== "true";
+                    setButtonState(key, nextState);
+                }
+            });
+
+            button.addEventListener('pointerup', () => button.classList.remove('active-state'));
+            button.addEventListener('pointerleave', () => button.classList.remove('active-state'));
+            button.addEventListener('pointercancel', () => button.classList.remove('active-state'));
+        });
+
+        // --- SETTINGS KEYBIND LOGIC ---
+        const defaultKeybindsFallback = {
+            "j": "j", "k": "k", "tab": "tab", "home": "home", "l": "l", "z": "z", "u": "u",
+            "g": "g", "prev": "t", "h": "h", "y": "y", "sub": "y", "prev_sub": "u",
+            "c": "c", "v": "v", "b": "b", "ecm": "e",
+            "up": "up", "down": "down", "left": "left", "right": "right",
+            "1": "1", "2": "2", "3": "3", "4": "4", "m": "m", "o": "o", "i": "i",
+            "w": "w", "s": "s", "a": "a", "d": "d", "r": "r", "f": "f", "q": "6", "e": "5",
+            "'": "'", "backspace": "backspace", "mouse1": "space", "delete": "f8", "light": "insert",
+            "zoom_in": "page_up", "zoom_out": "page_down",
+            "cam_toggle": "ctrl+alt+space", "cam_next": "]", "cam_prev": "[", "free_cam": "end",
+            "hud_mode": "s", "route_next": "f10",
+            "srv_brake": "x", "srv_assist": "z", "srv_turret": "u", "ship_recall": "f7",
+            "slf_attack": "7", "slf_defend": "8", "slf_follow": "9", "slf_hold": "0", "slf_recall": "-", "slf_switch": "=",
+            "ui_enter": "space"
+        };
+        let currentKeybinds = Object.assign({}, defaultKeybindsFallback);
+        let isListeningForBind = false;
+        let listeningAction = null;
+        let listeningBtn = null;
+        let resetConfirmTimer = null;
+
+        const actionNames = {
+            "j": "JUMP",
+            "k": "CRUISE",
+            "tab": "BOOST",
+            "delete": "SILENT RUNNING",
+            "l": "LANDING GEAR",
+            "home": "CARGO SCOOP",
+            "light": "SHIP LIGHTS",
+            "i": "NIGHT VISION",
+            "1": "TARGET PANEL",
+            "2": "COMMS PANEL",
+            "3": "ROLE PANEL",
+            "4": "SYSTEM PANEL",
+            "m": "GALAXY MAP",
+            "o": "SYSTEM MAP",
+            "g": "NEXT TARGET",
+            "prev": "PREV TARGET",
+            "h": "NEXT HOSTILE",
+            "y": "HIGHEST THREAT",
+            "sub": "NEXT SUBSYSTEM",
+            "prev_sub": "PREV SUBSYSTEM",
+            "z": "FLIGHT ASSIST",
+            "u": "DEPLOY HARDPOINTS",
+            "b": "SHIELD CELL",
+            "c": "CHAFF",
+            "v": "HEAT SINK",
+            "ecm": "ECM",
+            "up": "PIP ENGINES",
+            "down": "PIP RESET",
+            "left": "PIP SYSTEMS",
+            "right": "PIP WEAPONS",
+            "zoom_in": "MAP / FSS ZOOM IN",
+            "zoom_out": "MAP / FSS ZOOM OUT",
+            "w": "MAP PAN UP",
+            "s": "MAP PAN DOWN",
+            "a": "MAP PAN LEFT",
+            "d": "MAP PAN RIGHT",
+            "r": "MAP PITCH UP",
+            "f": "MAP PITCH DOWN",
+            "q": "MAP YAW L / FSS TUNE L",
+            "e": "MAP YAW R / FSS TUNE R",
+            "'": "FSS ENTER",
+            "backspace": "FSS EXIT / UI BACK",
+            "mouse1": "FSS SCAN",
+            "cam_toggle": "CAMERA SUITE",
+            "cam_next": "NEXT CAMERA",
+            "cam_prev": "PREV CAMERA",
+            "free_cam": "FREE CAMERA",
+            "ui_enter": "MAP / UI SELECT",
+            "ui_enter": "MAP / UI SELECT",
+            "hud_mode": "SWITCH HUD MODE (SCAN / FIGHT)",
+            "route_next": "NEXT SYSTEM IN ROUTE",
+            "srv_brake": "SRV HANDBRAKE",
+            "srv_assist": "SRV DRIVE ASSIST",
+            "srv_turret": "SRV TURRET",
+            "ship_recall": "RECALL / DISMISS SHIP",
+            "slf_attack": "FIGHTER: ATTACK",
+            "slf_defend": "FIGHTER: DEFEND",
+            "slf_follow": "FIGHTER: FOLLOW",
+            "slf_hold": "FIGHTER: HOLD",
+            "slf_recall": "FIGHTER: DOCK",
+            "slf_switch": "FIGHTER: SWITCH"
+        };
+
+        const actionCategories = [
+            { title: "COCKPIT & FLIGHT", keys: ["hud_mode", "j", "k", "tab", "z", "delete", "l", "home", "light", "i"] },
+            { title: "PANELS & NAVIGATION", keys: ["1", "2", "3", "4", "m", "o", "route_next"] },
+            { title: "COMBAT & TARGETING", keys: ["u", "g", "prev", "h", "y", "sub", "prev_sub", "b", "c", "v", "ecm"] },
+            { title: "POWER DISTRIBUTOR", keys: ["up", "down", "left", "right"] },
+            { title: "SRV & FIGHTER (SLF)", keys: ["srv_brake", "srv_assist", "srv_turret", "ship_recall", "slf_attack", "slf_defend", "slf_follow", "slf_hold", "slf_recall", "slf_switch"] },
+            { title: "MAP, FSS & CAMERA", keys: ["w", "s", "a", "d", "r", "f", "q", "e", "zoom_in", "zoom_out", "ui_enter", "'", "backspace", "mouse1", "cam_toggle", "cam_next", "cam_prev", "free_cam"] }
+        ];
+
+        function cancelListening() {
+            if (listeningBtn && listeningAction) {
+                listeningBtn.classList.remove('listening');
+                listeningBtn.textContent = (currentKeybinds[listeningAction] || '').toUpperCase();
+            }
+            isListeningForBind = false;
+            listeningAction = null;
+            listeningBtn = null;
+        }
+
+        function createSettingRow(action) {
+            const row = document.createElement('div');
+            row.className = 'settings-row';
+
+            const labelWrap = document.createElement('div');
+            labelWrap.className = 'settings-label-wrap';
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'settings-row-name';
+            nameEl.textContent = (actionNames[action] || action.replace(/_/g, ' ')).toUpperCase();
+
+            const idEl = document.createElement('span');
+            idEl.className = 'settings-row-id';
+            idEl.textContent = `ID: ${action}`;
+
+            labelWrap.appendChild(nameEl);
+            labelWrap.appendChild(idEl);
+
+            const btn = document.createElement('button');
+            btn.className = 'settings-btn';
+            btn.textContent = (currentKeybinds[action] || '').toUpperCase();
+
+            btn.onclick = () => {
+                if (isListeningForBind) {
+                    if (listeningAction === action) {
+                        cancelListening();
+                        return;
+                    }
+                    cancelListening();
+                }
+                isListeningForBind = true;
+                listeningAction = action;
+                listeningBtn = btn;
+                btn.classList.add('listening');
+                btn.textContent = "PRESS KEY...";
+            };
+
+            row.appendChild(labelWrap);
+            row.appendChild(btn);
+            return row;
+        }
+
+        function renderSettings() {
+            const list = document.getElementById('settings-list');
+            if (!list) return;
+            const searchInput = document.getElementById('settings-search');
+            const filter = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            list.innerHTML = '';
+
+            const usedKeys = new Set();
+
+            actionCategories.forEach(cat => {
+                const matching = cat.keys.filter(k => {
+                    if (!(k in currentKeybinds)) return false;
+                    usedKeys.add(k);
+                    if (!filter) return true;
+                    const label = (actionNames[k] || k).toLowerCase();
+                    const bound = (currentKeybinds[k] || '').toLowerCase();
+                    return label.includes(filter) || bound.includes(filter) || k.toLowerCase().includes(filter);
+                });
+
+                if (matching.length === 0) return;
+
+                const group = document.createElement('div');
+                group.className = 'settings-group';
+
+                const title = document.createElement('div');
+                title.className = 'settings-group-title';
+                title.textContent = cat.title;
+                group.appendChild(title);
+
+                matching.forEach(action => group.appendChild(createSettingRow(action)));
+                list.appendChild(group);
+            });
+
+            const extraKeys = Object.keys(currentKeybinds).filter(k => {
+                if (usedKeys.has(k)) return false;
+                if (!filter) return true;
+                const label = (actionNames[k] || k).toLowerCase();
+                const bound = (currentKeybinds[k] || '').toLowerCase();
+                return label.includes(filter) || bound.includes(filter) || k.toLowerCase().includes(filter);
+            });
+
+            if (extraKeys.length > 0) {
+                const group = document.createElement('div');
+                group.className = 'settings-group';
+                const title = document.createElement('div');
+                title.className = 'settings-group-title';
+                title.textContent = "OTHER ACTIONS";
+                group.appendChild(title);
+                extraKeys.forEach(action => group.appendChild(createSettingRow(action)));
+                list.appendChild(group);
+            }
+        }
+
+        const importBtn = document.getElementById('settings-import-btn');
+        if (importBtn) {
+            importBtn.addEventListener('click', () => {
+                if (socket && socket.readyState === WebSocket.OPEN) {
+                    socket.send(JSON.stringify({ type: 'import_ed_binds' }));
+                    showToast('IMPORTED FROM ELITE DANGEROUS');
+                } else {
+                    showToast('SERVER OFFLINE', true);
+                }
+            });
+        }
+
+        const searchEl = document.getElementById('settings-search');
+        if (searchEl) {
+            searchEl.addEventListener('input', () => renderSettings());
+        }
+
+        const resetBtn = document.getElementById('settings-reset-btn');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                if (!resetBtn.classList.contains('confirming')) {
+                    resetBtn.classList.add('confirming');
+                    resetBtn.textContent = 'CONFIRM RESET?';
+                    if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+                    resetConfirmTimer = setTimeout(() => {
+                        resetBtn.classList.remove('confirming');
+                        resetBtn.textContent = 'RESET DEFAULTS';
+                    }, 3000);
+                    return;
+                }
+                resetBtn.classList.remove('confirming');
+                resetBtn.textContent = 'RESET DEFAULTS';
+                if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+                if (socket && socket.readyState === WebSocket.OPEN) {
+                    socket.send(JSON.stringify({ type: 'reset_keybinds' }));
+                    showToast('KEYBINDS RESET TO DEFAULTS');
+                } else {
+                    showToast('SERVER OFFLINE', true);
+                }
+            });
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!isListeningForBind || !listeningAction) return;
+            e.preventDefault();
+
+            if (e.key === "Escape") {
+                cancelListening();
+                return;
+            }
+
+            if (!socket || socket.readyState !== WebSocket.OPEN) {
+                showToast("SERVER OFFLINE", true);
+                cancelListening();
+                return;
+            }
+
+            let key = e.key;
+            if (key === " ") key = "space";
+            else if (key.startsWith("Arrow")) key = key.replace("Arrow", "").toLowerCase();
+            else key = key.toLowerCase();
+
+            let alreadyBoundAction = null;
+            for (const [actionName, boundKey] of Object.entries(currentKeybinds)) {
+                if (boundKey === key && actionName !== listeningAction) {
+                    alreadyBoundAction = actionName;
+                    break;
+                }
+            }
+
+            if (alreadyBoundAction) {
+                const friendlyName = actionNames[alreadyBoundAction] || alreadyBoundAction.replace(/_/g, ' ');
+                showToast(`KEY [${key.toUpperCase()}] ALREADY USED BY ${friendlyName.toUpperCase()}`, true);
+                cancelListening();
+                return;
+            }
+
+            const targetName = actionNames[listeningAction] || listeningAction.toUpperCase();
+            socket.send(JSON.stringify({
+                type: "set_keybind",
+                action: listeningAction,
+                key: key
+            }));
+
+            showToast(`${targetName} -> [${key.toUpperCase()}]`);
+            cancelListening();
+        });
+
+        // --- MAP OVERLAY & ROUTE KEYPAD LOGIC ---
+        const mapOverlay = document.getElementById('map-overlay');
+        const mapOverlayTitle = document.getElementById('map-overlay-title');
+        const mapPadToggleBtn = document.getElementById('map-pad-toggle-btn');
+        const mapOverlayClose = document.getElementById('map-overlay-close');
+        const routeInput = document.getElementById('route-input');
+        let autoOpenedMap = false;
+
+        function openMapOverlay(label = 'MAP NAVIGATION & ROUTE CONSOLE', isAuto = false) {
+            if (!mapOverlay) return;
+            autoOpenedMap = isAuto;
+            if (mapOverlayTitle) mapOverlayTitle.textContent = `${label} // ROUTE CONSOLE`;
+            mapOverlay.classList.add('active');
+        }
+
+        function closeMapOverlay() {
+            if (!mapOverlay) return;
+            autoOpenedMap = false;
+            mapOverlay.classList.remove('active');
+        }
+
+        if (mapPadToggleBtn) {
+            mapPadToggleBtn.addEventListener('click', () => {
+                if (mapOverlay.classList.contains('active')) closeMapOverlay();
+                else openMapOverlay('MAP PAD', false);
+            });
+        }
+        if (mapOverlayClose) {
+            mapOverlayClose.addEventListener('click', () => closeMapOverlay());
+        }
+
+        function sendRawKey(rk) {
+            if (socket && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ type: 'raw_key', key: rk }));
+            } else {
+                showToast("SERVER OFFLINE", true);
+            }
+        }
+
+        document.querySelectorAll('#route-keypad .k-btn[data-char]').forEach(btn => {
+            btn.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                const ch = btn.getAttribute('data-char');
+                routeInput.value += ch;
+                sendRawKey(ch === ' ' ? 'space' : ch);
+                if (navigator.vibrate) navigator.vibrate(20);
+            });
+        });
+
+        document.getElementById('kp-bksp')?.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            routeInput.value = routeInput.value.slice(0, -1);
+            sendRawKey('backspace');
+            if (navigator.vibrate) navigator.vibrate(20);
+        });
+
+        document.getElementById('kp-clear')?.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            routeInput.value = '';
+            if (navigator.vibrate) navigator.vibrate(25);
+        });
+
+        document.getElementById('kp-send')?.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            sendRawKey('paste');
+            if (navigator.vibrate) navigator.vibrate(20);
+        });
+
+        document.getElementById('kp-send-enter')?.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            sendRawKey('enter');
+            if (navigator.vibrate) navigator.vibrate(20);
+        });
+
+        // Saved Routes in localStorage
+        const SAVED_ROUTES_KEY = 'ed_mfd_saved_routes';
+        function loadSavedRoutes() {
+            try {
+                const raw = localStorage.getItem(SAVED_ROUTES_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return ['SOL', 'SHINRARTA DEZHRA'];
+        }
+
+        function saveRoutesList(list) {
+            try { localStorage.setItem(SAVED_ROUTES_KEY, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function renderSavedRoutes() {
+            const container = document.getElementById('saved-routes');
+            if (!container) return;
+            const list = loadSavedRoutes();
+            container.innerHTML = '';
+            list.forEach((sysName, idx) => {
+                const chip = document.createElement('div');
+                chip.className = 'route-chip';
+                const label = document.createElement('span');
+                label.textContent = sysName;
+                label.onclick = () => {
+                    routeInput.value = sysName;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(sysName).catch(() => {});
+                    }
+                    showToast(`COPIED: ${sysName}`);
+                    if (navigator.vibrate) navigator.vibrate(20);
+                };
+                const del = document.createElement('span');
+                del.className = 'route-chip-del';
+                del.textContent = '×';
+                del.onclick = (e) => {
+                    e.stopPropagation();
+                    const updated = loadSavedRoutes().filter((_, i) => i !== idx);
+                    saveRoutesList(updated);
+                    renderSavedRoutes();
+                };
+                chip.appendChild(label);
+                chip.appendChild(del);
+                container.appendChild(chip);
+            });
+        }
+
+        document.getElementById('route-save-btn')?.addEventListener('click', () => {
+            const val = routeInput.value.trim().toUpperCase();
+            if (!val) return;
+            const list = loadSavedRoutes();
+            if (!list.includes(val)) {
+                list.unshift(val);
+                saveRoutesList(list.slice(0, 12));
+                renderSavedRoutes();
+                showToast(`SAVED: ${val}`);
+            }
+        });
+
+        renderSavedRoutes();
+        renderSettings();
+
+        // --- THEME & STRICT 1:1 SETTINGS ---
+        const HUD_THEMES = {
+            cyan:    { primary: '0, 195, 255',   bright: '110, 231, 255', hex: '#00c3ff' },
+            amber:   { primary: '255, 113, 0',   bright: '255, 176, 0',   hex: '#ff7100' },
+            crimson: { primary: '255, 56, 80',   bright: '255, 130, 145', hex: '#ff3850' },
+            emerald: { primary: '0, 230, 118',   bright: '105, 255, 175', hex: '#00e676' },
+            white:   { primary: '200, 214, 229', bright: '255, 255, 255', hex: '#c8d6e5' },
+        };
+
+        function hexToRgbTuple(hex) {
+            const clean = hex.replace('#', '');
+            const r = parseInt(clean.slice(0, 2), 16) || 0;
+            const g = parseInt(clean.slice(2, 4), 16) || 195;
+            const b = parseInt(clean.slice(4, 6), 16) || 255;
+            const br = Math.min(255, Math.round(r + (255 - r) * 0.4));
+            const bg = Math.min(255, Math.round(g + (255 - g) * 0.4));
+            const bb = Math.min(255, Math.round(b + (255 - b) * 0.4));
+            return { primary: `${r}, ${g}, ${b}`, bright: `${br}, ${bg}, ${bb}` };
+        }
+
+        function applyHudTheme(themeId, customHex = null, syncServer = true) {
+            const root = document.documentElement;
+            let tuple;
+            let resolvedHex = customHex || localStorage.getItem('ed_custom_color') || '#00c3ff';
+            if (themeId === 'custom' && customHex) {
+                tuple = hexToRgbTuple(customHex);
+                localStorage.setItem('ed_theme_id', 'custom');
+                localStorage.setItem('ed_custom_color', customHex);
+            } else {
+                const preset = HUD_THEMES[themeId] || HUD_THEMES.cyan;
+                tuple = preset;
+                resolvedHex = preset.hex;
+                localStorage.setItem('ed_theme_id', themeId in HUD_THEMES ? themeId : 'cyan');
+                const picker = document.getElementById('theme-custom-picker');
+                if (picker) picker.value = preset.hex;
+            }
+            root.style.setProperty('--primary-rgb', tuple.primary);
+            root.style.setProperty('--primary-bright-rgb', tuple.bright);
+            document.querySelectorAll('.theme-chip').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.theme === themeId);
+            });
+            if (syncServer && socket && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({
+                    type: 'set_theme',
+                    theme_id: themeId,
+                    custom_color: resolvedHex
+                }));
+            }
+        }
+
+        const savedThemeId = localStorage.getItem('ed_theme_id') || 'cyan';
+        const savedCustomHex = localStorage.getItem('ed_custom_color') || '#00c3ff';
+        const customPicker = document.getElementById('theme-custom-picker');
+        if (customPicker) {
+            customPicker.value = savedCustomHex;
+            customPicker.addEventListener('input', (e) => applyHudTheme('custom', e.target.value, true));
+        }
+        document.querySelectorAll('.theme-chip').forEach(btn => {
+            btn.addEventListener('click', () => applyHudTheme(btn.dataset.theme, null, true));
+        });
+        applyHudTheme(savedThemeId, savedCustomHex, false);
+
+        // --- BOTTOM DOCK (ROUTE / SIGNALS / BOUNTIES / ESCAPE) ---
+        const DOCK_MODE_KEY = 'ed_mfd_dock_mode';
+        let activeDockMode = localStorage.getItem(DOCK_MODE_KEY) || 'route';
+        let latestTelemetry = { system: null, route: [], signals: [], bounties: [], bounty_total: 0 };
+        let latestEscapeData = { origin: null, systems: [], error: null };
+        let escapeLoading = false;
+        const SCOOPABLE_STARS = new Set(['K', 'G', 'B', 'F', 'O', 'A', 'M']);
+
+        function requestEscapeSystems() {
+            if (!socket || socket.readyState !== WebSocket.OPEN) {
+                showToast('SERVER OFFLINE', true);
+                return;
+            }
+            escapeLoading = true;
+            renderBottomDock();
+            socket.send(JSON.stringify({ type: 'get_escape_systems', system: latestTelemetry.system }));
+        }
+
+        document.querySelectorAll('.dock-tab').forEach(tab => {
+            tab.classList.toggle('active', tab.getAttribute('data-dock') === activeDockMode);
+            tab.addEventListener('click', () => {
+                activeDockMode = tab.getAttribute('data-dock');
+                localStorage.setItem(DOCK_MODE_KEY, activeDockMode);
+                document.querySelectorAll('.dock-tab').forEach(t => t.classList.toggle('active', t === tab));
+                if (activeDockMode === 'escape' && (!latestEscapeData.systems.length || latestEscapeData.origin !== latestTelemetry.system)) {
+                    requestEscapeSystems();
+                } else {
+                    renderBottomDock();
+                }
+            });
+        });
+
+        function renderBottomDock() {
+            const list = document.getElementById('dock-list');
+            const meta = document.getElementById('dock-meta');
+            if (!list || !meta) return;
+
+            const sysLabel = latestTelemetry.system ? latestTelemetry.system : '--';
+            list.innerHTML = '';
+
+            if (activeDockMode === 'route') {
+                const route = latestTelemetry.route || [];
+                meta.textContent = `SYS: ${sysLabel} • JUMPS: ${Math.max(0, route.length - 1)}`;
+                if (route.length === 0) {
+                    list.innerHTML = '<div class="dock-empty">NO ACTIVE ROUTE PLOTTED</div>';
+                    return;
+                }
+                route.forEach((hop, idx) => {
+                    const item = document.createElement('div');
+                    item.className = 'dock-item';
+                    const isScoop = SCOOPABLE_STARS.has((hop.star || '').toUpperCase());
+                    const tag = document.createElement('span');
+                    tag.className = `dock-tag ${isScoop ? 'scoop' : ''}`;
+                    tag.textContent = `${idx + 1}. ${hop.star || '?'}`;
+                    const name = document.createElement('span');
+                    name.textContent = hop.system;
+                    item.appendChild(tag);
+                    item.appendChild(name);
+                    list.appendChild(item);
+                });
+            } else if (activeDockMode === 'signals') {
+                const signals = latestTelemetry.signals || [];
+                meta.textContent = `SYS: ${sysLabel} • SIGNALS: ${signals.length}`;
+                if (signals.length === 0) {
+                    list.innerHTML = '<div class="dock-empty">NO FSS SIGNALS DETECTED IN CURRENT SYSTEM</div>';
+                    return;
+                }
+                signals.forEach(sig => {
+                    const item = document.createElement('div');
+                    item.className = 'dock-item';
+                    if (sig.threat > 0) {
+                        const tag = document.createElement('span');
+                        tag.className = 'dock-tag threat';
+                        tag.textContent = `T${sig.threat}`;
+                        item.appendChild(tag);
+                    } else if (sig.station) {
+                        const tag = document.createElement('span');
+                        tag.className = 'dock-tag scoop';
+                        tag.textContent = 'STN';
+                        item.appendChild(tag);
+                    }
+                    const name = document.createElement('span');
+                    name.textContent = sig.name;
+                    item.appendChild(name);
+                    list.appendChild(item);
+                });
+            } else if (activeDockMode === 'bounties') {
+                const bounties = latestTelemetry.bounties || [];
+                const total = (latestTelemetry.bounty_total || 0).toLocaleString();
+                meta.textContent = `SESSION BOUNTIES: ${total} CR`;
+                if (bounties.length === 0) {
+                    list.innerHTML = '<div class="dock-empty">NO BOUNTIES CLAIMED THIS SESSION</div>';
+                    return;
+                }
+                bounties.forEach(b => {
+                    const item = document.createElement('div');
+                    item.className = 'dock-item';
+                    const tag = document.createElement('span');
+                    tag.className = 'dock-tag';
+                    tag.textContent = `${(b.reward || 0).toLocaleString()} CR`;
+                    const name = document.createElement('span');
+                    name.textContent = b.target + (b.faction ? ` (${b.faction})` : '');
+                    item.appendChild(tag);
+                    item.appendChild(name);
+                    list.appendChild(item);
+                });
+            } else if (activeDockMode === 'escape') {
+                meta.innerHTML = '';
+                const sysSpan = document.createElement('span');
+                sysSpan.textContent = `ORIGIN: ${sysLabel}`;
+                sysSpan.style.marginRight = '8px';
+                meta.appendChild(sysSpan);
+
+                const refreshBtn = document.createElement('button');
+                refreshBtn.className = 'hdr-btn';
+                refreshBtn.textContent = 'SCAN 25 LY';
+                refreshBtn.style.padding = '2px 8px';
+                refreshBtn.style.fontSize = '0.62rem';
+                refreshBtn.onclick = requestEscapeSystems;
+                meta.appendChild(refreshBtn);
+
+                const hwBtn = document.createElement('button');
+                hwBtn.className = 'hdr-btn';
+                hwBtn.textContent = 'HIGH WAKE (1:1)';
+                hwBtn.style.padding = '2px 8px';
+                hwBtn.style.fontSize = '0.62rem';
+                hwBtn.style.marginLeft = '6px';
+                hwBtn.style.borderColor = 'var(--alert-red)';
+                hwBtn.style.color = 'var(--alert-red)';
+                hwBtn.onclick = () => {
+                    if (socket && socket.readyState === WebSocket.OPEN) {
+                        socket.send(JSON.stringify({ key: 'j' }));
+                    } else {
+                        showToast('SERVER OFFLINE', true);
+                    }
+                };
+                meta.appendChild(hwBtn);
+
+                if (escapeLoading) {
+                    list.innerHTML = '<div class="dock-empty">QUERYING EDSM SPHERE...</div>';
+                    return;
+                }
+                if (latestEscapeData.error) {
+                    list.innerHTML = `<div class="dock-empty">${latestEscapeData.error}</div>`;
+                    return;
+                }
+                const systems = latestEscapeData.systems || [];
+                if (systems.length === 0) {
+                    list.innerHTML = '<div class="dock-empty">PRESS SCAN 25 LY TO FIND NEAREST SYSTEMS</div>';
+                    return;
+                }
+                systems.forEach(s => {
+                    const item = document.createElement('div');
+                    item.className = 'dock-item';
+                    item.style.cursor = 'pointer';
+                    item.title = 'Click to copy system name';
+                    item.onclick = () => {
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(s.name).catch(() => {});
+                        }
+                        if (routeInput) routeInput.value = s.name;
+                        showToast(`COPIED: ${s.name}`);
+                    };
+                    const tag = document.createElement('span');
+                    tag.className = `dock-tag ${s.populated ? 'scoop' : ''}`;
+                    tag.textContent = `${s.distance} LY`;
+                    const name = document.createElement('span');
+                    const info = [s.allegiance, s.security].filter(Boolean).join(' • ');
+                    name.textContent = s.name + (info ? ` [${info}]` : (s.populated ? ' [POPULATED]' : ''));
+                    item.appendChild(tag);
+                    item.appendChild(name);
+                    list.appendChild(item);
+                });
+            }
+        }
+        renderBottomDock();
+    </script>
+</body>
+</html>
