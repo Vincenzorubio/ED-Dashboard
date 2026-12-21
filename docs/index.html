@@ -3,326 +3,583 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ED Cockpit MFD — 1:1 Tablet Dashboard for Elite Dangerous</title>
+    <title>ED Cockpit MFD — 1:1 Touch MFD for Elite Dangerous</title>
     <style>
         :root {
             --accent: #00C3FF;
-            --accent-dim: rgba(0, 195, 255, 0.14);
-            --accent-border: rgba(0, 195, 255, 0.35);
-            --bg: #07090D;
-            --surface: #0D1117;
-            --surface-2: #131922;
-            --text: #E6EDF3;
-            --muted: #8B949E;
+            --accent-rgb: 0, 195, 255;
+            --bg: #05070A;
+            --panel: #0A0E14;
+            --panel-2: #0F151E;
+            --border: rgba(255, 255, 255, 0.08);
+            --accent-border: rgba(var(--accent-rgb), 0.38);
+            --accent-glow: rgba(var(--accent-rgb), 0.16);
+            --text: #EDF2F7;
+            --muted: #8492A6;
             --ok: #00E676;
             --danger: #FF3B30;
-            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            --font-mono: ui-monospace, "Cascadia Code", "Consolas", monospace;
+            --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        html { scroll-behavior: smooth; }
+
         body {
             background: var(--bg);
             color: var(--text);
-            font-family: var(--font-sans);
-            line-height: 1.55;
-            -webkit-font-smoothing: antialiased;
+            font-family: var(--sans);
+            line-height: 1.5;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Subtle tactical grid */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrap {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 2;
         }
 
         a { color: var(--accent); text-decoration: none; }
-        a:hover { text-decoration: underline; }
 
-        .container {
-            max-width: 1040px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        /* Top Bar */
+        /* Header */
         header {
-            border-bottom: 1px solid #1C232E;
-            padding: 16px 0;
             position: sticky;
             top: 0;
-            background: rgba(7, 9, 13, 0.92);
-            backdrop-filter: blur(8px);
-            z-index: 20;
+            z-index: 30;
+            background: rgba(5, 7, 10, 0.88);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
         }
 
         .nav {
+            height: 60px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
-            flex-wrap: wrap;
         }
 
         .brand {
-            font-family: var(--font-mono);
-            font-weight: 700;
-            font-size: 1rem;
-            letter-spacing: 1px;
             display: flex;
             align-items: center;
             gap: 10px;
+            font-family: var(--mono);
+            font-weight: 700;
+            font-size: 0.92rem;
+            letter-spacing: 1.4px;
+            color: var(--text);
         }
 
-        .brand-dot {
-            width: 10px;
-            height: 10px;
+        .brand-mark {
+            width: 22px;
+            height: 22px;
+            border: 1.5px solid var(--accent);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+        .brand-mark::after {
+            content: "";
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
             background: var(--accent);
-            box-shadow: 0 0 10px var(--accent);
         }
 
-        .nav-links {
+        .nav-right {
             display: flex;
             align-items: center;
-            gap: 18px;
-            font-size: 0.9rem;
+            gap: 20px;
+            font-size: 0.88rem;
         }
 
-        .theme-bar {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
+        .nav-right a { color: var(--muted); transition: color 0.15s; }
+        .nav-right a:hover { color: var(--text); }
 
-        .theme-dot {
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            border: 2px solid transparent;
-            cursor: pointer;
-            transition: transform 0.12s ease, border-color 0.12s ease;
+        @media (max-width: 640px) {
+            .nav-links-hide { display: none; }
         }
-        .theme-dot:hover { transform: scale(1.15); }
-        .theme-dot.active { border-color: #fff; }
 
         /* Hero */
         .hero {
-            padding: 64px 0 48px;
-            display: grid;
-            grid-template-columns: 1.15fr 0.85fr;
-            gap: 40px;
+            padding: 56px 0 40px;
+            text-align: center;
+        }
+
+        .kicker {
+            display: inline-flex;
             align-items: center;
-        }
-
-        @media (max-width: 820px) {
-            .hero { grid-template-columns: 1fr; padding: 40px 0 32px; }
-        }
-
-        .badge {
-            display: inline-block;
-            font-family: var(--font-mono);
-            font-size: 0.75rem;
-            letter-spacing: 0.8px;
+            gap: 8px;
+            font-family: var(--mono);
+            font-size: 0.74rem;
+            letter-spacing: 1.2px;
             color: var(--accent);
-            background: var(--accent-dim);
             border: 1px solid var(--accent-border);
-            padding: 4px 10px;
+            background: var(--accent-glow);
+            padding: 5px 12px;
             border-radius: 4px;
-            margin-bottom: 16px;
+            margin-bottom: 20px;
+        }
+
+        .kicker-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--ok);
+            box-shadow: 0 0 8px var(--ok);
         }
 
         h1 {
-            font-size: clamp(2rem, 4vw, 2.8rem);
-            line-height: 1.12;
-            letter-spacing: -0.02em;
-            margin-bottom: 16px;
+            font-size: clamp(2.1rem, 5vw, 3.35rem);
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            max-width: 18ch;
+            margin: 0 auto 16px;
         }
 
-        .hero p {
+        .hero-sub {
             color: var(--muted);
-            font-size: 1.05rem;
-            margin-bottom: 28px;
-            max-width: 54ch;
+            font-size: 1.06rem;
+            max-width: 56ch;
+            margin: 0 auto 28px;
         }
 
-        .cta-row {
+        .cta-group {
             display: flex;
+            justify-content: center;
             flex-wrap: wrap;
             gap: 12px;
+            margin-bottom: 40px;
         }
 
         .btn {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
             gap: 8px;
-            padding: 12px 20px;
-            border-radius: 6px;
+            padding: 12px 22px;
+            font-size: 0.92rem;
             font-weight: 600;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: filter 0.15s ease, transform 0.1s ease;
+            border-radius: 6px;
             border: 1px solid transparent;
+            cursor: pointer;
+            transition: transform 0.1s, filter 0.15s, border-color 0.15s;
         }
-        .btn:hover { text-decoration: none; filter: brightness(1.1); }
+        .btn:hover { filter: brightness(1.1); }
         .btn:active { transform: translateY(1px); }
 
         .btn-primary {
             background: var(--accent);
             color: #05070A;
+            box-shadow: 0 0 24px var(--accent-glow);
         }
 
-        .btn-secondary {
-            background: var(--surface-2);
+        .btn-ghost {
+            background: var(--panel-2);
             color: var(--text);
-            border-color: #2A3444;
+            border-color: rgba(255, 255, 255, 0.14);
         }
 
-        /* Mockup Card */
-        .mfd-preview {
-            background: #05070A;
-            border: 1px solid var(--accent-border);
-            border-radius: 10px;
-            padding: 18px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px var(--accent-dim);
-            font-family: var(--font-mono);
+        /* Interactive Tablet Bezel */
+        .tablet-stage {
+            max-width: 860px;
+            margin: 0 auto;
+            text-align: left;
         }
 
-        .mfd-top {
+        .tablet-controls {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--accent-border);
-            font-size: 0.75rem;
-            color: var(--accent);
-        }
-
-        .mfd-pill {
-            padding: 2px 8px;
-            border-left: 3px solid var(--accent);
-            background: var(--accent-dim);
-        }
-
-        .mfd-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-top: 16px;
-        }
-
-        .mfd-btn {
-            background: var(--surface);
-            border: 1px solid var(--accent-border);
-            border-radius: 6px;
-            padding: 14px 8px;
-            text-align: center;
-            position: relative;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-family: var(--mono);
             font-size: 0.72rem;
-            color: var(--text);
-            letter-spacing: 0.8px;
+            color: var(--muted);
         }
 
-        .mfd-led {
+        .theme-pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .theme-pill {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 0.68rem;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .theme-pill.active {
+            border-color: var(--accent);
+            color: var(--text);
+            background: var(--accent-glow);
+        }
+        .swatch {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .bezel {
+            background: #10141B;
+            border: 2px solid #232B38;
+            border-radius: 22px;
+            padding: 16px;
+            box-shadow:
+                0 30px 80px rgba(0, 0, 0, 0.8),
+                0 0 60px var(--accent-glow);
+            position: relative;
+        }
+
+        .screen {
+            background: #040609;
+            border: 1px solid var(--accent-border);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            font-family: var(--mono);
+        }
+
+        .screen-radar {
             position: absolute;
-            top: 6px;
-            right: 6px;
+            inset: 0;
+            background: url('assets/radar.png') center / 240px no-repeat;
+            opacity: 0.09;
+            pointer-events: none;
+        }
+
+        .mfd-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px 14px;
+            background: rgba(var(--accent-rgb), 0.06);
+            border-bottom: 1px solid var(--accent-border);
+            font-size: 0.72rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .mfd-state {
+            padding: 3px 9px;
+            border-left: 3px solid var(--accent);
+            background: rgba(var(--accent-rgb), 0.14);
+            color: var(--accent);
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .mfd-telemetry {
+            display: flex;
+            gap: 14px;
+            color: var(--muted);
+            align-items: center;
+        }
+        .mfd-telemetry b { color: var(--text); }
+
+        .pips-mini {
+            display: inline-flex;
+            gap: 8px;
+        }
+        .pip-col {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .pip-dot {
+            width: 5px;
+            height: 9px;
+            background: rgba(var(--accent-rgb), 0.22);
+        }
+        .pip-dot.full {
+            background: var(--accent);
+            box-shadow: 0 0 6px var(--accent);
+        }
+
+        .mfd-tabs {
+            display: flex;
+            gap: 4px;
+            padding: 8px 14px 0;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            z-index: 2;
+        }
+
+        .mfd-tab {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            letter-spacing: 1px;
+            padding: 6px 12px;
+            cursor: pointer;
+        }
+        .mfd-tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .mfd-body {
+            padding: 16px 14px;
+            position: relative;
+            z-index: 2;
+            min-height: 220px;
+        }
+
+        .mfd-view { display: none; }
+        .mfd-view.active { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        @media (max-width: 620px) {
+            .mfd-view.active { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .key-tile {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(var(--accent-rgb), 0.25);
+            border-radius: 6px;
+            padding: 16px 10px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.12s, border-color 0.12s, transform 0.08s;
+            user-select: none;
+        }
+        .key-tile:hover {
+            border-color: var(--accent);
+            background: rgba(var(--accent-rgb), 0.08);
+        }
+        .key-tile:active { transform: scale(0.96); }
+
+        .key-tile .led {
+            position: absolute;
+            top: 7px;
+            right: 7px;
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background: #2C3542;
+            background: rgba(var(--accent-rgb), 0.25);
+        }
+        .key-tile.on {
+            border-color: var(--accent);
+            background: rgba(var(--accent-rgb), 0.13);
+            box-shadow: inset 0 0 14px rgba(var(--accent-rgb), 0.15);
+        }
+        .key-tile.on .led {
+            background: var(--ok);
+            box-shadow: 0 0 8px var(--ok);
+        }
+        .key-tile.alert {
+            border-color: rgba(255, 59, 48, 0.45);
+        }
+        .key-tile.alert.on {
+            border-color: var(--danger);
+            background: rgba(255, 59, 48, 0.15);
+        }
+        .key-tile.alert.on .led {
+            background: var(--danger);
+            box-shadow: 0 0 8px var(--danger);
         }
 
-        .mfd-btn.on { border-color: var(--accent); box-shadow: inset 0 0 12px var(--accent-dim); }
-        .mfd-btn.on .mfd-led { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-        .mfd-btn.alert { border-color: rgba(255, 59, 48, 0.5); color: #FF6B63; }
-        .mfd-btn.alert.on .mfd-led { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+        .key-tile svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--accent);
+            fill: none;
+            stroke-width: 1.7;
+            margin-bottom: 6px;
+        }
+        .key-tile.alert svg { stroke: #FF6961; }
 
-        .mfd-footer {
-            margin-top: 14px;
-            padding-top: 10px;
-            border-top: 1px solid #1C232E;
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.7rem;
+        .key-name {
+            display: block;
+            font-size: 0.72rem;
+            letter-spacing: 0.8px;
+            color: var(--text);
+        }
+        .key-sub {
+            display: block;
+            font-size: 0.6rem;
             color: var(--muted);
+            margin-top: 2px;
         }
 
-        /* Sections */
-        section {
-            padding: 48px 0;
-            border-top: 1px solid #161C24;
-        }
-
-        h2 {
-            font-size: 1.45rem;
-            margin-bottom: 24px;
-            font-family: var(--font-mono);
-            letter-spacing: 0.5px;
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
-        }
-
-        @media (max-width: 720px) {
-            .grid-2 { grid-template-columns: 1fr; }
-        }
-
-        .card {
-            background: var(--surface);
-            border: 1px solid #1E2633;
-            border-radius: 8px;
-            padding: 22px;
-        }
-
-        .card h3 {
-            font-size: 1.05rem;
-            margin-bottom: 8px;
-            color: var(--accent);
-            font-family: var(--font-mono);
-        }
-
-        .card p, .card li {
-            color: var(--muted);
-            font-size: 0.94rem;
-        }
-
-        .card ul {
-            list-style: none;
-            margin-top: 12px;
+        /* Escape view inside mockup */
+        .escape-list.active {
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
-
-        .card li::before {
-            content: "-> ";
-            color: var(--accent);
-            font-family: var(--font-mono);
+        .esc-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 5px;
+            font-size: 0.74rem;
+        }
+        .esc-dist {
+            color: var(--ok);
+            border: 1px solid rgba(0, 230, 118, 0.35);
+            padding: 2px 7px;
+            border-radius: 3px;
+            margin-right: 10px;
+            font-size: 0.68rem;
         }
 
-        .pricing-card {
+        /* 3-Step Strip */
+        .steps {
+            margin: 56px 0 0;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        @media (max-width: 720px) {
+            .steps { grid-template-columns: 1fr; }
+        }
+        .step {
+            background: var(--panel);
+            padding: 22px;
+        }
+        .step-num {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+        .step h3 { font-size: 1rem; margin-bottom: 4px; }
+        .step p { font-size: 0.88rem; color: var(--muted); }
+
+        /* Sections */
+        section {
+            padding: 64px 0;
+        }
+
+        .sec-head {
+            margin-bottom: 28px;
+        }
+        .sec-label {
+            font-family: var(--mono);
+            font-size: 0.74rem;
+            color: var(--accent);
+            letter-spacing: 1.2px;
+        }
+        .sec-head h2 {
+            font-size: 1.7rem;
+            margin-top: 4px;
+            letter-spacing: -0.02em;
+        }
+
+        .bento {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        @media (max-width: 720px) {
+            .bento { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+        }
+        .card h3 {
+            font-family: var(--mono);
+            font-size: 0.96rem;
+            color: var(--text);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card h3 span { color: var(--accent); }
+        .card p { color: var(--muted); font-size: 0.92rem; }
+
+        /* Pricing */
+        .pricing {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        @media (max-width: 720px) {
+            .pricing { grid-template-columns: 1fr; }
+        }
+        .price-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 28px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 20px;
+            gap: 22px;
         }
-
-        .pricing-card.featured {
+        .price-card.pro {
             border-color: var(--accent-border);
-            background: linear-gradient(180deg, var(--accent-dim) 0%, var(--surface) 45%);
+            background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.08) 0%, var(--panel) 55%);
         }
-
-        .price {
-            font-family: var(--font-mono);
-            font-size: 2rem;
+        .price-tag {
+            font-family: var(--mono);
+            font-size: 2.2rem;
             font-weight: 700;
-            margin: 6px 0;
+            margin: 8px 0;
+        }
+        .price-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-top: 14px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        .price-list li::before {
+            content: "✓ ";
+            color: var(--accent);
+            font-family: var(--mono);
         }
 
         footer {
-            border-top: 1px solid #161C24;
+            border-top: 1px solid var(--border);
             padding: 28px 0;
+            font-size: 0.82rem;
             color: var(--muted);
-            font-size: 0.85rem;
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
@@ -332,138 +589,303 @@
 </head>
 <body>
     <header>
-        <div class="container nav">
+        <div class="wrap nav">
             <div class="brand">
-                <span class="brand-dot"></span>
+                <span class="brand-mark"></span>
                 <span>ED COCKPIT MFD</span>
             </div>
-            <div class="nav-links">
-                <a href="#features">Features</a>
-                <a href="#download">Download</a>
-                <!-- REPLACE WITH YOUR GITHUB URL -->
+            <div class="nav-right">
+                <a class="nav-links-hide" href="#features">Features</a>
+                <a class="nav-links-hide" href="#download">Download</a>
                 <a href="https://github.com/Vincenzorubio/ED-Dashboard" target="_blank" rel="noopener">GitHub</a>
-                <div class="theme-bar" title="Preview HUD Theme">
-                    <button class="theme-dot active" style="background:#00C3FF" data-color="#00C3FF" data-dim="rgba(0,195,255,0.14)" data-border="rgba(0,195,255,0.35)"></button>
-                    <button class="theme-dot" style="background:#FF7100" data-color="#FF7100" data-dim="rgba(255,113,0,0.14)" data-border="rgba(255,113,0,0.35)"></button>
-                    <button class="theme-dot" style="background:#FF3850" data-color="#FF3850" data-dim="rgba(255,56,80,0.14)" data-border="rgba(255,56,80,0.35)"></button>
-                    <button class="theme-dot" style="background:#00E676" data-color="#00E676" data-dim="rgba(0,230,118,0.14)" data-border="rgba(0,230,118,0.35)"></button>
-                </div>
+                <a class="btn btn-primary" style="padding: 7px 14px; font-size: 0.82rem;" href="#download">Get App</a>
             </div>
         </div>
     </header>
 
-    <main class="container">
-        <section class="hero" style="border-top: none;">
-            <div>
-                <span class="badge">1:1 INPUT ONLY • OPEN-SOURCE CORE</span>
-                <!-- EDIT COPY -->
-                <h1>Turn any tablet or phone into a live Elite Dangerous MFD.</h1>
-                <p>
-                    Reads <code>Status.json</code> and your Journal locally on your PC, syncs toggle states in real time, and sends strict 1:1 keystrokes over LAN. No macros, no cloud account.
-                </p>
-                <div class="cta-row">
-                    <!-- REPLACE WITH YOUR GUMROAD / ITCH.IO URL -->
-                    <a class="btn btn-primary" href="#download">Get Windows App ($5)</a>
-                    <!-- REPLACE WITH YOUR GITHUB URL -->
-                    <a class="btn btn-secondary" href="https://github.com/Vincenzorubio/ED-Dashboard" target="_blank" rel="noopener">View Source on GitHub</a>
+    <main class="wrap">
+        <div class="hero">
+            <div class="kicker">
+                <span class="kicker-dot"></span>
+                <span>1:1 INPUT ONLY • ZERO MACROS • OPEN-SOURCE CORE</span>
+            </div>
+
+            <!-- EDIT COPY -->
+            <h1>Your tablet, wired into your ship's cockpit.</h1>
+            <p class="hero-sub">
+                A fast, local LAN MFD for Elite Dangerous. Syncs live ship state from <code>Status.json</code> and sends strict 1:1 keystrokes—no macros, no cloud lag.
+            </p>
+
+            <div class="cta-group">
+                <a class="btn btn-primary" href="#download">Get Windows App — $5</a>
+                <a class="btn btn-ghost" href="https://github.com/Vincenzorubio/ED-Dashboard" target="_blank" rel="noopener">View Source on GitHub</a>
+            </div>
+
+            <!-- Interactive Tablet Demo -->
+            <div class="tablet-stage">
+                <div class="tablet-controls">
+                    <span>INTERACTIVE PREVIEW — CLICK TABS, BUTTONS &amp; THEMES</span>
+                    <div class="theme-pills">
+                        <button class="theme-pill active" data-accent="#00C3FF" data-rgb="0, 195, 255"><span class="swatch" style="background:#00C3FF"></span>CYAN</button>
+                        <button class="theme-pill" data-accent="#FF7100" data-rgb="255, 113, 0"><span class="swatch" style="background:#FF7100"></span>AMBER</button>
+                        <button class="theme-pill" data-accent="#FF3850" data-rgb="255, 56, 80"><span class="swatch" style="background:#FF3850"></span>CRIMSON</button>
+                        <button class="theme-pill" data-accent="#00E676" data-rgb="0, 230, 118"><span class="swatch" style="background:#00E676"></span>EMERALD</button>
+                    </div>
+                </div>
+
+                <div class="bezel">
+                    <div class="screen">
+                        <div class="screen-radar"></div>
+
+                        <div class="mfd-bar">
+                            <span class="mfd-state" id="demo-state">COMBAT READY</span>
+                            <div class="mfd-telemetry">
+                                <span class="pips-mini">
+                                    <span class="pip-col">SYS <span class="pip-dot full"></span><span class="pip-dot full"></span><span class="pip-dot"></span><span class="pip-dot"></span></span>
+                                    <span class="pip-col">ENG <span class="pip-dot full"></span><span class="pip-dot"></span><span class="pip-dot"></span><span class="pip-dot"></span></span>
+                                    <span class="pip-col">WEP <span class="pip-dot full"></span><span class="pip-dot full"></span><span class="pip-dot full"></span><span class="pip-dot"></span></span>
+                                </span>
+                                <span>SHD: <b>UP</b></span>
+                                <span>FUEL: <b>28.4T</b></span>
+                            </div>
+                        </div>
+
+                        <div class="mfd-tabs">
+                            <button class="mfd-tab active" data-view="view-cockpit">COCKPIT</button>
+                            <button class="mfd-tab" data-view="view-combat">COMBAT</button>
+                            <button class="mfd-tab" data-view="view-escape" style="color:#FF6961;">ESCAPE</button>
+                        </div>
+
+                        <div class="mfd-body">
+                            <div class="mfd-view active" id="view-cockpit">
+                                <div class="key-tile on" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M12 3v12m-6 4h12M7 19l2-4m8 4l-2-4"/></svg>
+                                    <span class="key-name">GEAR</span>
+                                    <span class="key-sub">L • 1:1</span>
+                                </div>
+                                <div class="key-tile" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M4 14h16l-3 6H7l-3-6zm5-4l3-6 3 6"/></svg>
+                                    <span class="key-name">CARGO SCOOP</span>
+                                    <span class="key-sub">HOME • 1:1</span>
+                                </div>
+                                <div class="key-tile on" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M12 2a6 6 0 0 0-3 11v2h6v-2A6 6 0 0 0 12 2z"/></svg>
+                                    <span class="key-name">LIGHTS</span>
+                                    <span class="key-sub">INS • 1:1</span>
+                                </div>
+                                <div class="key-tile on" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                                    <span class="key-name">NIGHT VISION</span>
+                                    <span class="key-sub">I • 1:1</span>
+                                </div>
+                                <div class="key-tile" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7L12 16l-6.5 4.5 2-7L2 9h7z"/></svg>
+                                    <span class="key-name">HIGH WAKE</span>
+                                    <span class="key-sub">J • 1:1</span>
+                                </div>
+                                <div class="key-tile" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>
+                                    <span class="key-name">SUPERCRUISE</span>
+                                    <span class="key-sub">K • 1:1</span>
+                                </div>
+                                <div class="key-tile" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 3"/></svg>
+                                    <span class="key-name">FLIGHT ASSIST</span>
+                                    <span class="key-sub">Z • 1:1</span>
+                                </div>
+                                <div class="key-tile alert" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.6 8.6l2.8 2.8M2 12h4m12 0h4"/></svg>
+                                    <span class="key-name">SILENT RUN</span>
+                                    <span class="key-sub">F8 • 1:1</span>
+                                </div>
+                            </div>
+
+                            <div class="mfd-view" id="view-combat">
+                                <div class="key-tile alert on" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="7"/></svg>
+                                    <span class="key-name">HARDPOINTS</span>
+                                    <span class="key-sub">U • 1:1</span>
+                                </div>
+                                <div class="key-tile" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7l8-4z"/></svg>
+                                    <span class="key-name">SHIELD CELL</span>
+                                    <span class="key-sub">B • 1:1</span>
+                                </div>
+                                <div class="key-tile" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M12 2v6m-6 2l4 2m8-2l-4 2m-6 6l4-2m8 2l-4-2"/></svg>
+                                    <span class="key-name">CHAFF</span>
+                                    <span class="key-sub">C • 1:1</span>
+                                </div>
+                                <div class="key-tile" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M12 3v18m-5-5l5 5 5-5"/></svg>
+                                    <span class="key-name">HEAT SINK</span>
+                                    <span class="key-sub">V • 1:1</span>
+                                </div>
+                                <div class="key-tile" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6l6-6 6 6"/></svg>
+                                    <span class="key-name">SYS +1</span>
+                                    <span class="key-sub">LEFT • 1:1</span>
+                                </div>
+                                <div class="key-tile" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6l6-6 6 6"/></svg>
+                                    <span class="key-name">ENG +1</span>
+                                    <span class="key-sub">UP • 1:1</span>
+                                </div>
+                                <div class="key-tile" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6l6-6 6 6"/></svg>
+                                    <span class="key-name">WEP +1</span>
+                                    <span class="key-sub">RIGHT • 1:1</span>
+                                </div>
+                                <div class="key-tile" onclick="toggleDemoTile(this)">
+                                    <span class="led"></span>
+                                    <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.3L4 8"/><path d="M4 3v5h5"/></svg>
+                                    <span class="key-name">PIP RESET</span>
+                                    <span class="key-sub">DOWN • 1:1</span>
+                                </div>
+                            </div>
+
+                            <div class="mfd-view escape-list" id="view-escape">
+                                <div class="esc-row">
+                                    <div><span class="esc-dist">4.38 LY</span><b>Alpha Centauri</b> • Independent • Medium Security</div>
+                                    <span style="color:var(--accent);">CLICK TO COPY</span>
+                                </div>
+                                <div class="esc-row">
+                                    <div><span class="esc-dist">5.96 LY</span><b>Barnard's Star</b> • Federation • High Security</div>
+                                    <span style="color:var(--accent);">CLICK TO COPY</span>
+                                </div>
+                                <div class="esc-row">
+                                    <div><span class="esc-dist">7.78 LY</span><b>Wolf 359</b> • Federation • Medium Security</div>
+                                    <span style="color:var(--accent);">CLICK TO COPY</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Interactive Live-State Preview -->
-            <div class="mfd-preview">
-                <div class="mfd-top">
-                    <span class="mfd-pill">COMBAT READY</span>
-                    <span>SHD: UP • FUEL: 28.4T</span>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num">01 / RUN ON PC</div>
+                    <h3>System Tray Bridge</h3>
+                    <p>Starts silently in your Windows tray. Reads your local Elite Dangerous files and binds.</p>
                 </div>
-                <div class="mfd-grid">
-                    <div class="mfd-btn on"><span class="mfd-led"></span>GEAR</div>
-                    <div class="mfd-btn"><span class="mfd-led"></span>SCOOP</div>
-                    <div class="mfd-btn on"><span class="mfd-led"></span>LIGHTS</div>
-                    <div class="mfd-btn alert on"><span class="mfd-led"></span>HARDPOINTS</div>
-                    <div class="mfd-btn"><span class="mfd-led"></span>SILENT</div>
-                    <div class="mfd-btn on"><span class="mfd-led"></span>VISION</div>
+                <div class="step">
+                    <div class="step-num">02 / SCAN QR</div>
+                    <h3>Instant Tablet Link</h3>
+                    <p>Scan the tray QR code on iPad, Android, or phone. Add to Home Screen for fullscreen PWA.</p>
                 </div>
-                <div class="mfd-footer">
-                    <span>SYS: SOL</span>
-                    <span>1:1 KEYBOARD BRIDGE</span>
+                <div class="step">
+                    <div class="step-num">03 / FLY 1:1</div>
+                    <h3>Zero-Macro Control</h3>
+                    <p>Every tap sends one keystroke. Live LEDs reflect your actual ship systems.</p>
                 </div>
             </div>
-        </section>
+        </div>
 
         <section id="features">
-            <h2>// BUILT FOR COCKPITS</h2>
-            <div class="grid-2">
+            <div class="sec-head">
+                <div class="sec-label">// CAPABILITIES</div>
+                <h2>Built to stay inside Frontier's ToS</h2>
+            </div>
+
+            <div class="bento">
                 <div class="card">
-                    <h3>STRICT 1:1 KEYBOARD INPUT</h3>
-                    <!-- EDIT COPY -->
-                    <p>Every button maps to a single keybind, including the live Galaxy Map keypad. No multi-key macros or automated sequences.</p>
+                    <h3><span>01</span> Strict 1:1 Keybinds + Live Keypad</h3>
+                    <p>No multi-key macros anywhere. Even the Galaxy Map keypad sends one keystroke per tap, plus a single-shortcut Paste button.</p>
                 </div>
                 <div class="card">
-                    <h3>LIVE STATUS.JSON SYNC</h3>
-                    <!-- EDIT COPY -->
-                    <p>Hardpoints, Cargo Scoop, Landing Gear, Night Vision, Silent Running, and Pips update automatically from your game files.</p>
+                    <h3><span>02</span> Real-Time Status.json LEDs</h3>
+                    <p>Hardpoints, Cargo Scoop, Gear, Lights, Night Vision, Silent Running, and Pips stay synced with what's actually happening in-game.</p>
                 </div>
                 <div class="card">
-                    <h3>CUSTOMIZABLE HUD THEMES</h3>
-                    <!-- EDIT COPY -->
-                    <p>Switch between Ice Cyan, Amber, Crimson, Emerald, Stealth, or pick any custom color to match your ship HUD.</p>
+                    <h3><span>03</span> 25 LY Escape Scanner (EDSM)</h3>
+                    <p>Need to high-wake fast? Check nearby populated systems from your current Journal location and copy a destination in one tap.</p>
                 </div>
                 <div class="card">
-                    <h3>ESCAPE &amp; TELEMETRY DOCK</h3>
-                    <!-- EDIT COPY -->
-                    <p>Track your active route, FSS signals, session bounties, and scan nearby populated systems within 25 LY via EDSM.</p>
+                    <h3><span>04</span> Persistent Custom Themes</h3>
+                    <p>Ice Cyan, Amber, Crimson, Emerald, Stealth, or any custom hex color—saved locally on your PC and synced to every screen.</p>
                 </div>
             </div>
         </section>
 
         <section id="download">
-            <h2>// DOWNLOAD</h2>
-            <div class="grid-2">
-                <div class="card pricing-card">
+            <div class="sec-head">
+                <div class="sec-label">// GET ED COCKPIT MFD</div>
+                <h2>Open-source core, optional ready-to-run build</h2>
+            </div>
+
+            <div class="pricing">
+                <div class="price-card">
                     <div>
-                        <h3>GITHUB SOURCE</h3>
-                        <div class="price">FREE</div>
-                        <p>Full Python + HTML5 source code. Inspect every line and run it yourself.</p>
-                        <ul>
-                            <li>Full source code (<code>server.py</code> + UI)</li>
+                        <h3>GitHub Source</h3>
+                        <div class="price-tag">FREE</div>
+                        <p style="color:var(--muted);">Inspect every line of code and run it with Python.</p>
+                        <ul class="price-list">
+                            <li>Full Python &amp; HTML5 source code</li>
                             <li>Auto-imports <code>Custom.4.2.binds</code></li>
-                            <li>Runs on Windows with Python 3.10+</li>
+                            <li>MIT / Public source for transparency</li>
                         </ul>
                     </div>
-                    <!-- REPLACE WITH YOUR GITHUB URL -->
-                    <a class="btn btn-secondary" href="https://github.com/Vincenzorubio/ED-Dashboard" target="_blank" rel="noopener">Clone on GitHub</a>
+                    <a class="btn btn-ghost" href="https://github.com/Vincenzorubio/ED-Dashboard" target="_blank" rel="noopener">Clone on GitHub</a>
                 </div>
 
-                <div class="card pricing-card featured">
+                <div class="price-card pro">
                     <div>
-                        <h3>WINDOWS INSTALLER</h3>
-                        <div class="price">$5</div>
-                        <p>Ready-to-run build with no Python setup. Supports ongoing development.</p>
-                        <ul>
-                            <li>Single-click Windows installer</li>
-                            <li>System Tray icon (no black console window)</li>
-                            <li>Built-in Tablet QR Code &amp; PWA fullscreen</li>
+                        <h3>Windows Installer</h3>
+                        <div class="price-tag">$5</div>
+                        <p style="color:var(--muted);">One-click setup with no Python required. Supports development.</p>
+                        <ul class="price-list">
+                            <li>Standalone Windows build</li>
+                            <li>Silent System Tray + QR Code popup</li>
+                            <li>PWA fullscreen tablet mode</li>
                         </ul>
                     </div>
-                    <!-- REPLACE WITH YOUR GUMROAD / ITCH.IO URL -->
-                    <a class="btn btn-primary" href="https://YOUR_STORE_LINK" target="_blank" rel="noopener">Download Installer</a>
+                    <!-- REPLACE WITH YOUR GUMROAD / ITCH.IO LINK -->
+                    <a class="btn btn-primary" href="https://YOUR_STORE_LINK" target="_blank" rel="noopener">Download Windows Build</a>
                 </div>
             </div>
         </section>
     </main>
 
-    <footer class="container">
+    <footer class="wrap">
         <span>Not affiliated with Frontier Developments.</span>
-        <span>All game icons belong to Frontier Developments.</span>
+        <span>Game icons are property of Frontier Developments.</span>
     </footer>
 
     <script>
-        document.querySelectorAll('.theme-dot').forEach(dot => {
-            dot.addEventListener('click', () => {
-                document.documentElement.style.setProperty('--accent', dot.dataset.color);
-                document.documentElement.style.setProperty('--accent-dim', dot.dataset.dim);
-                document.documentElement.style.setProperty('--accent-border', dot.dataset.border);
-                document.querySelectorAll('.theme-dot').forEach(d => d.classList.toggle('active', d === dot));
+        function toggleDemoTile(el) {
+            el.classList.toggle('on');
+        }
+
+        document.querySelectorAll('.mfd-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.mfd-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.mfd-view').forEach(v => v.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.view)?.classList.add('active');
+            });
+        });
+
+        document.querySelectorAll('.theme-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.documentElement.style.setProperty('--accent', pill.dataset.accent);
+                document.documentElement.style.setProperty('--accent-rgb', pill.dataset.rgb);
+                document.querySelectorAll('.theme-pill').forEach(p => p.classList.toggle('active', p === pill));
             });
         });
     </script>
