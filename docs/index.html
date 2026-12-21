@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ED Cockpit MFD — 1:1 Touch MFD for Elite Dangerous</title>
+    <title>ED Cockpit MFD — Touch MFD for Elite Dangerous</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg: #090C11;
@@ -16,8 +16,8 @@
             --text: #F0F4F9;
             --muted: #9AA6B8;
             --accent: #00C3FF;
-            --accent-bg: rgba(0, 195, 255, 0.12);
-            --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-head: 'Space Grotesk', 'Inter', sans-serif;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,10 +26,14 @@
         body {
             background: var(--bg);
             color: var(--text);
-            font-family: var(--font);
+            font-family: var(--font-body);
             font-size: 16px;
             line-height: 1.6;
             -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-head);
         }
 
         a { color: var(--accent); text-decoration: none; }
@@ -40,7 +44,7 @@
             padding: 0 24px;
         }
 
-        /* Clear Sticky Navigation */
+        /* Sticky Navigation */
         header {
             position: sticky;
             top: 0;
@@ -61,10 +65,10 @@
         }
 
         .brand {
-            font-weight: 800;
+            font-family: var(--font-head);
+            font-weight: 700;
             font-size: 1.1rem;
             color: var(--text);
-            letter-spacing: -0.01em;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -80,15 +84,15 @@
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             flex-wrap: wrap;
         }
 
         .nav-links a {
             color: var(--muted);
             font-size: 0.95rem;
-            font-weight: 600;
-            padding: 8px 14px;
+            font-weight: 500;
+            padding: 8px 13px;
             border-radius: 8px;
             transition: background 0.15s, color 0.15s;
         }
@@ -101,6 +105,7 @@
         .nav-links a.nav-cta {
             background: var(--accent);
             color: #06090E;
+            font-weight: 600;
             margin-left: 6px;
         }
         .nav-links a.nav-cta:hover {
@@ -110,34 +115,22 @@
 
         /* Hero */
         .hero {
-            padding: 64px 0 56px;
+            padding: 68px 0 56px;
             text-align: center;
         }
 
-        .pill {
-            display: inline-block;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--accent);
-            background: var(--accent-bg);
-            border: 1px solid rgba(0, 195, 255, 0.3);
-            padding: 6px 14px;
-            border-radius: 999px;
-            margin-bottom: 20px;
-        }
-
         h1 {
-            font-size: clamp(2.2rem, 4.5vw, 3.4rem);
-            font-weight: 800;
-            line-height: 1.12;
-            letter-spacing: -0.03em;
-            max-width: 19ch;
+            font-size: clamp(2.2rem, 4.4vw, 3.3rem);
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: -0.015em;
+            max-width: 20ch;
             margin: 0 auto 18px;
         }
 
         .hero-sub {
             color: var(--muted);
-            font-size: 1.15rem;
+            font-size: 1.12rem;
             max-width: 58ch;
             margin: 0 auto 30px;
         }
@@ -147,17 +140,17 @@
             justify-content: center;
             flex-wrap: wrap;
             gap: 14px;
-            margin-bottom: 44px;
+            margin-bottom: 48px;
         }
 
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 14px 26px;
+            padding: 13px 24px;
             border-radius: 10px;
             font-size: 1rem;
-            font-weight: 700;
+            font-weight: 600;
             cursor: pointer;
             transition: transform 0.1s, filter 0.15s;
         }
@@ -175,31 +168,17 @@
             border: 1px solid var(--border);
         }
 
-        .hero-shot {
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            background: var(--surface);
-            padding: 10px;
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
-        }
-        .hero-shot img {
-            width: 100%;
-            height: auto;
-            display: block;
-            border-radius: 8px;
-        }
-
-        /* Quick Section Jump Strip */
+        /* Feature Overview List in Hero */
         .quick-nav {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             gap: 12px;
-            margin: 32px 0 16px;
+            margin-top: 8px;
         }
-        @media (max-width: 820px) {
+        @media (max-width: 960px) {
             .quick-nav { grid-template-columns: repeat(2, 1fr); }
         }
-        @media (max-width: 480px) {
+        @media (max-width: 500px) {
             .quick-nav { grid-template-columns: 1fr; }
         }
 
@@ -207,7 +186,7 @@
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 10px;
-            padding: 16px 18px;
+            padding: 18px;
             text-align: left;
             color: var(--text);
             transition: border-color 0.15s, background 0.15s;
@@ -218,15 +197,18 @@
         }
         .quick-card strong {
             display: block;
-            font-size: 1rem;
-            margin-bottom: 4px;
+            font-family: var(--font-head);
+            font-size: 0.98rem;
+            margin-bottom: 5px;
         }
         .quick-card span {
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             color: var(--muted);
+            display: block;
+            line-height: 1.45;
         }
 
-        /* Feature Showcase Rows (Alternating Text + Real Screenshot) */
+        /* Feature Showcase Rows */
         .feature-section {
             padding: 72px 0;
             border-top: 1px solid var(--border);
@@ -255,19 +237,19 @@
         }
 
         .feature-eyebrow {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 700;
             color: var(--accent);
             text-transform: uppercase;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.08em;
             margin-bottom: 10px;
         }
 
         .feature-text h2 {
             font-size: clamp(1.6rem, 2.8vw, 2.1rem);
-            font-weight: 800;
-            line-height: 1.18;
-            letter-spacing: -0.02em;
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.015em;
             margin-bottom: 14px;
         }
 
@@ -296,7 +278,7 @@
             position: absolute;
             left: 0;
             color: var(--accent);
-            font-weight: 800;
+            font-weight: 700;
         }
 
         .feature-media {
@@ -314,6 +296,41 @@
             border-radius: 8px;
         }
 
+        /* Theme Swatches Showcase */
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        @media (max-width: 560px) {
+            .theme-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .theme-box {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .theme-bar {
+            height: 6px;
+            border-radius: 999px;
+        }
+
+        .theme-box strong {
+            font-family: var(--font-head);
+            font-size: 0.95rem;
+        }
+
+        .theme-box span {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
         /* Pricing / Download */
         .download-section {
             padding: 76px 0;
@@ -327,7 +344,7 @@
         }
         .section-center h2 {
             font-size: clamp(1.75rem, 3vw, 2.3rem);
-            font-weight: 800;
+            font-weight: 700;
             margin-bottom: 10px;
         }
         .section-center p {
@@ -366,8 +383,9 @@
         }
 
         .price-amount {
-            font-size: 2.4rem;
-            font-weight: 800;
+            font-family: var(--font-head);
+            font-size: 2.3rem;
+            font-weight: 700;
             margin: 8px 0;
         }
 
@@ -400,7 +418,8 @@
                 <a href="#ship-controls">Ship Controls</a>
                 <a href="#map-keypad">Map &amp; Keypad</a>
                 <a href="#combat-escape">Combat &amp; Escape</a>
-                <a href="#themes-binds">Themes &amp; Binds</a>
+                <a href="#keybinds">Keybinds</a>
+                <a href="#themes">Themes</a>
                 <a href="https://github.com/Vincenzorubio/ED-Dashboard" target="_blank" rel="noopener">GitHub</a>
                 <a class="nav-cta" href="#download">Download</a>
             </nav>
@@ -409,36 +428,35 @@
 
     <main class="wrap">
         <section class="hero">
-            <span class="pill">1:1 Input Only • Zero Macros • Open-Source Core</span>
             <h1>Turn any tablet into a live Elite Dangerous cockpit panel.</h1>
             <p class="hero-sub">
-                Control your ship, type system names in the Galaxy Map, track live ship telemetry, and match your HUD colors—all from an iPad, Android tablet, or second screen over Wi-Fi.
+                Control your ship, type system names in the Galaxy Map, track live ship telemetry, and match your HUD colors from an iPad, Android tablet, or second screen over Wi-Fi.
             </p>
-            <div class="actions" style="margin-bottom: 40px; display:flex; justify-content:center; flex-wrap:wrap; gap:14px;">
+            <div class="cta-row">
                 <a class="btn btn-primary" href="#download">Get Windows App — $5</a>
                 <a class="btn btn-secondary" href="https://github.com/Vincenzorubio/ED-Dashboard" target="_blank" rel="noopener">View Source on GitHub</a>
             </div>
 
-            <div class="hero-shot">
-                <img src="assets/screen-cockpit.png" alt="ED Cockpit MFD main cockpit screen">
-            </div>
-
             <div class="quick-nav">
                 <a class="quick-card" href="#ship-controls">
-                    <strong>1. Ship Systems &amp; LEDs</strong>
-                    <span>Live Status.json sync</span>
+                    <strong>1. Ship Controls</strong>
+                    <span>Live Status.json sync &amp; 1:1 input</span>
                 </a>
                 <a class="quick-card" href="#map-keypad">
-                    <strong>2. Map &amp; Touch Keypad</strong>
-                    <span>Type systems without a keyboard</span>
+                    <strong>2. Map &amp; Keypad</strong>
+                    <span>Touch keyboard &amp; saved routes</span>
                 </a>
                 <a class="quick-card" href="#combat-escape">
                     <strong>3. Combat &amp; Escape</strong>
-                    <span>1:1 Pips + 25 LY EDSM scanner</span>
+                    <span>Pips, weapons &amp; 25 LY scanner</span>
                 </a>
-                <a class="quick-card" href="#themes-binds">
-                    <strong>4. Themes &amp; Keybinds</strong>
+                <a class="quick-card" href="#keybinds">
+                    <strong>4. Keybinds</strong>
                     <span>Auto-import Custom.4.2.binds</span>
+                </a>
+                <a class="quick-card" href="#themes">
+                    <strong>5. HUD Themes</strong>
+                    <span>5 presets + custom color picker</span>
                 </a>
             </div>
         </section>
@@ -448,14 +466,14 @@
             <div class="feature-row">
                 <div class="feature-text">
                     <div class="feature-eyebrow">Ship Systems &amp; Telemetry</div>
-                    <h2>Know your ship state at a glance.</h2>
+                    <h2>Live ship state, with strict 1:1 controls.</h2>
                     <p>
-                        Unlike generic macro pads, ED Cockpit MFD reads your local <code>Status.json</code> and <code>NavRoute.json</code> in real time. Every toggle button lights up only when that system is actually active in-game.
+                        Reads your local <code>Status.json</code> and <code>NavRoute.json</code> in real time so your tablet always reflects what is actually active on your ship—with zero macros, keeping every button press strictly 1:1 per Frontier's Terms of Service.
                     </p>
                     <ul class="feature-bullets">
-                        <li>Live toggle LEDs for Landing Gear, Cargo Scoop, Lights, Night Vision, Hardpoints, and Silent Running</li>
+                        <li>Live toggle indicators for Landing Gear, Cargo Scoop, Lights, Night Vision, Hardpoints, and Silent Running</li>
                         <li>Real-time header strip for Shields, Fuel, Cargo, Power Distributor Pips, and Flight Status</li>
-                        <li>Strict 1:1 keystrokes—every tap equals a single key press</li>
+                        <li>Auto-switches between Cockpit, Combat, Exploration, and SRV/SLF modes</li>
                     </ul>
                 </div>
                 <div class="feature-media">
@@ -477,9 +495,9 @@
                         Playing with a HOTAS or from the couch? Open the Map Console (or let it auto-open when you enter the Galaxy Map) to pan, zoom, pitch, and type system names directly from your touchscreen.
                     </p>
                     <ul class="feature-bullets">
-                        <li>On-screen QWERTY &amp; numeric keypad sending live 1:1 keystrokes per tap</li>
-                        <li>Save your favorite systems in Saved Routes and paste them with one tap</li>
-                        <li>Full D-pad for map movement, zoom, pitch, yaw, and selection</li>
+                        <li>Full on-screen QWERTY &amp; numeric keypad that types live into the Galaxy Map</li>
+                        <li>Save your favorite systems in Saved Routes and paste them in one tap</li>
+                        <li>Dedicated D-pad for map movement, zoom, pitch, yaw, and selection</li>
                     </ul>
                 </div>
             </div>
@@ -490,13 +508,13 @@
             <div class="feature-row">
                 <div class="feature-text">
                     <div class="feature-eyebrow">Combat &amp; Quick Escape</div>
-                    <h2>1:1 Power Distributor and a 25 LY Escape Scanner.</h2>
+                    <h2>Manage combat systems and find an escape route fast.</h2>
                     <p>
-                        Switch to Combat mode automatically when hardpoints deploy or under attack. Manage targeting, countermeasures, and pips—plus find a nearby populated system when things go south.
+                        Switch to Combat mode automatically when hardpoints deploy or under attack. Manage targeting, countermeasures, and pips—plus scan nearby populated systems when you need to get out fast.
                     </p>
                     <ul class="feature-bullets">
-                        <li>1:1 Power Distributor controls (SYS +1, ENG +1, WEP +1, Reset)</li>
-                        <li>25 LY Escape tab powered by EDSM: click any nearby system to copy it, then hit High Wake (1:1)</li>
+                        <li>Power Distributor controls (SYS +1, ENG +1, WEP +1, Reset) alongside Shield Cell, Chaff, Heat Sink, and ECM</li>
+                        <li>25 LY Escape tab powered by EDSM: click any nearby system to copy it, then trigger High Wake</li>
                         <li>Bottom telemetry dock for active Route hops, FSS Signals, and Session Bounties</li>
                     </ul>
                 </div>
@@ -506,23 +524,68 @@
             </div>
         </section>
 
-        <!-- Feature 4: Themes & Keybinds -->
-        <section class="feature-section" id="themes-binds">
+        <!-- Feature 4: Keybinds -->
+        <section class="feature-section" id="keybinds">
             <div class="feature-row reverse">
                 <div class="feature-media">
-                    <img src="assets/screen-settings.png" alt="HUD Color Theme switcher and Keybinds Configuration">
+                    <img src="assets/screen-settings.png" alt="Keybinds Configuration and Custom.4.2.binds import">
                 </div>
                 <div class="feature-text">
-                    <div class="feature-eyebrow">Customization &amp; Setup</div>
-                    <h2>Match your cockpit colors and import your binds in one click.</h2>
+                    <div class="feature-eyebrow">Keybinds Setup</div>
+                    <h2>Import your Elite Dangerous binds in one click.</h2>
                     <p>
-                        Whether you fly with default orange, Ice Cyan, Imperial Crimson, or a custom HUD color, your theme is saved locally on your PC and synced across every connected screen.
+                        No tedious manual setup. Import your existing keyboard bindings directly from Elite Dangerous, or search and remap any control straight from your tablet.
                     </p>
                     <ul class="feature-bullets">
-                        <li>5 built-in HUD presets + custom color picker saved to <code>settings.json</code></li>
-                        <li>One-click import from Elite Dangerous <code>Custom.4.2.binds</code></li>
-                        <li>Searchable keybind editor to remap any action directly from your tablet</li>
+                        <li>One-click import from <code>Custom.4.2.binds</code></li>
+                        <li>Searchable keybind editor grouped by Flight, Panels, Combat, Scanner, SRV, and Fighter</li>
+                        <li>Saved to <code>keybinds.json</code> and synced across all connected devices</li>
                     </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature 5: Themes -->
+        <section class="feature-section" id="themes">
+            <div class="feature-row">
+                <div class="feature-text">
+                    <div class="feature-eyebrow">HUD Color Themes</div>
+                    <h2>Match your cockpit color scheme.</h2>
+                    <p>
+                        Not stuck on default orange. Pick from 5 built-in cockpit themes or choose any custom color—your preference is saved locally in <code>settings.json</code> so every tablet and browser stays in sync.
+                    </p>
+                </div>
+                <div class="theme-grid">
+                    <div class="theme-box">
+                        <div class="theme-bar" style="background: #00C3FF;"></div>
+                        <strong>Ice Cyan</strong>
+                        <span>Default HUD</span>
+                    </div>
+                    <div class="theme-box">
+                        <div class="theme-bar" style="background: #FF7100;"></div>
+                        <strong>Amber Classic</strong>
+                        <span>Traditional Orange</span>
+                    </div>
+                    <div class="theme-box">
+                        <div class="theme-bar" style="background: #FF3850;"></div>
+                        <strong>Imperial Crimson</strong>
+                        <span>Red Combat HUD</span>
+                    </div>
+                    <div class="theme-box">
+                        <div class="theme-bar" style="background: #00E676;"></div>
+                        <strong>Thargoid Emerald</strong>
+                        <span>Green Cockpit</span>
+                    </div>
+                    <div class="theme-box">
+                        <div class="theme-bar" style="background: #C8D6E5;"></div>
+                        <strong>Stealth White</strong>
+                        <span>Monochrome</span>
+                    </div>
+                    <div class="theme-box">
+                        <div class="theme-bar" style="background: linear-gradient(90deg, #00C3FF, #FF7100, #FF3850, #00E676);"></div>
+                        <strong>Custom Picker</strong>
+                        <span>Any Hex Color</span>
+                    </div>
                 </div>
             </div>
         </section>
