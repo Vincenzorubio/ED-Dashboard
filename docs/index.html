@@ -434,11 +434,11 @@
                 <span>ED Cockpit MFD</span>
             </a>
             <nav class="nav-links">
+                <a href="#themes">Themes</a>
                 <a href="#ship-controls">Ship Controls</a>
                 <a href="#map-keypad">Map &amp; Keypad</a>
                 <a href="#combat-escape">Combat &amp; Escape</a>
                 <a href="#keybinds">Keybinds</a>
-                <a href="#themes">Themes</a>
                 <a href="https://github.com/Vincenzorubio/ED-Dashboard" target="_blank" rel="noopener">GitHub</a>
                 <a class="nav-cta" href="#download">Download</a>
             </nav>
@@ -457,126 +457,42 @@
             </div>
 
             <div class="quick-nav">
-                <a class="quick-card" href="#ship-controls">
+                <a class="quick-card" href="#themes">
                     <div class="quick-num">01</div>
+                    <strong>HUD Themes</strong>
+                    <span>5 presets + custom color picker</span>
+                </a>
+                <a class="quick-card" href="#ship-controls">
+                    <div class="quick-num">02</div>
                     <strong>Ship Controls</strong>
                     <span>Live Status.json sync &amp; 1:1 input</span>
                 </a>
                 <a class="quick-card" href="#map-keypad">
-                    <div class="quick-num">02</div>
+                    <div class="quick-num">03</div>
                     <strong>Map &amp; Keypad</strong>
                     <span>Touch keyboard &amp; saved routes</span>
                 </a>
                 <a class="quick-card" href="#combat-escape">
-                    <div class="quick-num">03</div>
+                    <div class="quick-num">04</div>
                     <strong>Combat &amp; Escape</strong>
                     <span>Pips, weapons &amp; 25 LY scanner</span>
                 </a>
                 <a class="quick-card" href="#keybinds">
-                    <div class="quick-num">04</div>
+                    <div class="quick-num">05</div>
                     <strong>Keybinds</strong>
                     <span>Auto-import Custom.4.2.binds</span>
                 </a>
-                <a class="quick-card" href="#themes">
-                    <div class="quick-num">05</div>
-                    <strong>HUD Themes</strong>
-                    <span>5 presets + custom color picker</span>
-                </a>
             </div>
         </section>
 
-        <!-- Feature 1: Ship Controls -->
-        <section class="feature-section" id="ship-controls">
-            <div class="feature-row">
-                <div class="feature-text">
-                    <div class="feature-eyebrow">01 / Ship Systems &amp; Telemetry</div>
-                    <h2>Live ship state, with strict 1:1 controls.</h2>
-                    <p>
-                        Reads your local <code>Status.json</code> and <code>NavRoute.json</code> in real time so your tablet reflects what is actually active on your ship—with zero macros, keeping every button press strictly 1:1 per Frontier's Terms of Service.
-                    </p>
-                    <ul class="feature-bullets">
-                        <li>Live toggle LEDs for Landing Gear, Cargo Scoop, Lights, Night Vision, Hardpoints, and Silent Running</li>
-                        <li>Real-time header strip for Shields, Fuel, Cargo, Power Distributor Pips, and Flight Status</li>
-                        <li>Auto-switches between Cockpit, Combat, Exploration, and SRV/SLF modes</li>
-                    </ul>
-                </div>
-                <div class="feature-media">
-                    <img id="img-cockpit" src="assets/shots/cyan/cockpit.png" alt="Ship Systems and Cockpit MFD view">
-                </div>
-            </div>
-        </section>
-
-        <!-- Feature 2: Map & Keypad -->
-        <section class="feature-section" id="map-keypad">
-            <div class="feature-row reverse">
-                <div class="feature-media">
-                    <img id="img-map" src="assets/shots/cyan/map.png" alt="Galaxy Map movement controls and on-screen Route Keypad">
-                </div>
-                <div class="feature-text">
-                    <div class="feature-eyebrow">02 / Galaxy Map &amp; Touch Keyboard</div>
-                    <h2>Navigate the Galaxy Map and type routes from your tablet.</h2>
-                    <p>
-                        Playing with a HOTAS or from the couch? Open the Map Console (or let it auto-open when you enter the Galaxy Map) to pan, zoom, pitch, and type system names directly from your touchscreen.
-                    </p>
-                    <ul class="feature-bullets">
-                        <li>Full on-screen QWERTY &amp; numeric keypad that types live into the Galaxy Map</li>
-                        <li>Save frequent systems under Saved Routes and paste them in one tap</li>
-                        <li>Dedicated D-pad for map movement, zoom, pitch, yaw, and selection</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- Feature 3: Combat & Escape -->
-        <section class="feature-section" id="combat-escape">
-            <div class="feature-row">
-                <div class="feature-text">
-                    <div class="feature-eyebrow">03 / Combat &amp; Quick Escape</div>
-                    <h2>Manage combat systems and find an escape route fast.</h2>
-                    <p>
-                        Switch to Combat mode automatically when hardpoints deploy or under attack. Manage targeting, countermeasures, and pips—plus scan nearby populated systems when you need to leave fast.
-                    </p>
-                    <ul class="feature-bullets">
-                        <li>Power Distributor controls (SYS +1, ENG +1, WEP +1, Reset) alongside Shield Cell, Chaff, Heat Sink, and ECM</li>
-                        <li>25 LY Escape tab powered by EDSM: tap any nearby system to copy it, then trigger High Wake</li>
-                        <li>Bottom telemetry dock for active Route hops, FSS Signals, and Session Bounties</li>
-                    </ul>
-                </div>
-                <div class="feature-media">
-                    <img id="img-combat" src="assets/shots/cyan/combat.png" alt="Combat controls and 25 LY Escape dock">
-                </div>
-            </div>
-        </section>
-
-        <!-- Feature 4: Keybinds -->
-        <section class="feature-section" id="keybinds">
-            <div class="feature-row reverse">
-                <div class="feature-media">
-                    <img id="img-settings" src="assets/shots/cyan/settings.png" alt="Keybinds Configuration and Custom.4.2.binds import">
-                </div>
-                <div class="feature-text">
-                    <div class="feature-eyebrow">04 / Keybinds Setup</div>
-                    <h2>Import your Elite Dangerous binds in one click.</h2>
-                    <p>
-                        No manual setup needed. Import your existing keyboard bindings directly from Elite Dangerous, or search and remap any control straight from your tablet.
-                    </p>
-                    <ul class="feature-bullets">
-                        <li>One-click import from <code>Custom.4.2.binds</code></li>
-                        <li>Searchable keybind editor grouped by Flight, Panels, Combat, Scanner, SRV, and Fighter</li>
-                        <li>Saved to <code>keybinds.json</code> and synced across all connected devices</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- Feature 5: Themes (5-column vertical split image) -->
+        <!-- Feature 1: Themes -->
         <section class="feature-section" id="themes">
             <div class="feature-row">
                 <div class="feature-text">
-                    <div class="feature-eyebrow">05 / HUD Color Themes</div>
+                    <div class="feature-eyebrow">01 / HUD Color Themes</div>
                     <h2>Match your cockpit color scheme.</h2>
                     <p>
-                        Switch between 5 built-in cockpit themes or pick any custom hex color. Your preference is saved locally in <code>settings.json</code> and synced across every connected screen. Click a theme below to preview its accent on this page.
+                        Switch between 5 built-in cockpit themes or pick any custom hex color. Your preference is saved locally in <code>settings.json</code> and synced across every connected screen. Click a theme to preview it across the whole page.
                     </p>
                     <ul class="feature-bullets">
                         <li>5 built-in presets: Ice Cyan, Amber Classic, Imperial Crimson, Thargoid Emerald, Stealth White</li>
@@ -594,6 +510,90 @@
                         <button class="split-btn" data-theme="emerald" onclick="applySiteTheme('emerald')"><span class="split-dot" style="background:#00E676"></span>Emerald</button>
                         <button class="split-btn" data-theme="white" onclick="applySiteTheme('white')"><span class="split-dot" style="background:#C8D6E5"></span>Stealth</button>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature 2: Ship Controls -->
+        <section class="feature-section" id="ship-controls">
+            <div class="feature-row reverse">
+                <div class="feature-media">
+                    <img id="img-cockpit" src="assets/shots/cyan/cockpit.png" alt="Ship Systems and Cockpit MFD view">
+                </div>
+                <div class="feature-text">
+                    <div class="feature-eyebrow">02 / Ship Systems &amp; Telemetry</div>
+                    <h2>Live ship state, with strict 1:1 controls.</h2>
+                    <p>
+                        Reads your local <code>Status.json</code> and <code>NavRoute.json</code> in real time so your tablet reflects what is actually active on your ship—with zero macros, keeping every button press strictly 1:1 per Frontier's Terms of Service.
+                    </p>
+                    <ul class="feature-bullets">
+                        <li>Live toggle LEDs for Landing Gear, Cargo Scoop, Lights, Night Vision, Hardpoints, and Silent Running</li>
+                        <li>Real-time header strip for Shields, Fuel, Cargo, Power Distributor Pips, and Flight Status</li>
+                        <li>Auto-switches between Cockpit, Combat, Exploration, and SRV/SLF modes</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature 3: Map & Keypad -->
+        <section class="feature-section" id="map-keypad">
+            <div class="feature-row">
+                <div class="feature-text">
+                    <div class="feature-eyebrow">03 / Galaxy Map &amp; Touch Keyboard</div>
+                    <h2>Navigate the Galaxy Map and type routes from your tablet.</h2>
+                    <p>
+                        Playing with a HOTAS or from the couch? Open the Map Console (or let it auto-open when you enter the Galaxy Map) to pan, zoom, pitch, and type system names directly from your touchscreen.
+                    </p>
+                    <ul class="feature-bullets">
+                        <li>Full on-screen QWERTY &amp; numeric keypad that types live into the Galaxy Map</li>
+                        <li>Save frequent systems under Saved Routes and paste them in one tap</li>
+                        <li>Dedicated D-pad for map movement, zoom, pitch, yaw, and selection</li>
+                    </ul>
+                </div>
+                <div class="feature-media">
+                    <img id="img-map" src="assets/shots/cyan/map.png" alt="Galaxy Map movement controls and on-screen Route Keypad">
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature 4: Combat & Escape -->
+        <section class="feature-section" id="combat-escape">
+            <div class="feature-row reverse">
+                <div class="feature-media">
+                    <img id="img-combat" src="assets/shots/cyan/combat.png" alt="Combat controls and 25 LY Escape dock">
+                </div>
+                <div class="feature-text">
+                    <div class="feature-eyebrow">04 / Combat &amp; Quick Escape</div>
+                    <h2>Manage combat systems and find an escape route fast.</h2>
+                    <p>
+                        Switch to Combat mode automatically when hardpoints deploy or under attack. Manage targeting, countermeasures, and pips—plus scan nearby populated systems when you need to leave fast.
+                    </p>
+                    <ul class="feature-bullets">
+                        <li>Power Distributor controls (SYS +1, ENG +1, WEP +1, Reset) alongside Shield Cell, Chaff, Heat Sink, and ECM</li>
+                        <li>25 LY Escape tab powered by EDSM: tap any nearby system to copy it, then trigger High Wake</li>
+                        <li>Bottom telemetry dock for active Route hops, FSS Signals, and Session Bounties</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature 5: Keybinds -->
+        <section class="feature-section" id="keybinds">
+            <div class="feature-row">
+                <div class="feature-text">
+                    <div class="feature-eyebrow">05 / Keybinds Setup</div>
+                    <h2>Import your Elite Dangerous binds in one click.</h2>
+                    <p>
+                        No manual setup needed. Import your existing keyboard bindings directly from Elite Dangerous, or search and remap any control straight from your tablet.
+                    </p>
+                    <ul class="feature-bullets">
+                        <li>One-click import from <code>Custom.4.2.binds</code></li>
+                        <li>Searchable keybind editor grouped by Flight, Panels, Combat, Scanner, SRV, and Fighter</li>
+                        <li>Saved to <code>keybinds.json</code> and synced across all connected devices</li>
+                    </ul>
+                </div>
+                <div class="feature-media">
+                    <img id="img-settings" src="assets/shots/cyan/settings.png" alt="Keybinds Configuration and Custom.4.2.binds import">
                 </div>
             </div>
         </section>
