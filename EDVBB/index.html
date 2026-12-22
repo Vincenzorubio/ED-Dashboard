@@ -375,7 +375,6 @@
             gap: 6px;
             cursor: pointer;
             position: relative;
-            transition: transform 0.1s ease;
         }
 
         .btn::after {
@@ -384,40 +383,10 @@
             height: 2px;
             background: var(--holo-amber);
             box-shadow: 0 0 8px var(--holo-amber);
-            transition: width 0.15s ease;
         }
 
         .btn.is-on::after {
             width: 44px;
-        }
-
-        /* Live Toggle Status LED */
-        .btn.toggle-btn::before {
-            content: "";
-            position: absolute;
-            top: 4px;
-            right: 6px;
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: rgba(var(--primary-rgb), 0.25);
-            border: 1px solid rgba(var(--primary-rgb), 0.5);
-            transition: background 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .btn.toggle-btn.is-on::before {
-            background: var(--ok-green);
-            border-color: #fff;
-            box-shadow: 0 0 8px var(--ok-green);
-        }
-
-        .btn.btn-alert.toggle-btn.is-on::before {
-            background: var(--alert-red);
-            box-shadow: 0 0 8px var(--alert-red);
-        }
-
-        .btn:active, .btn.active-state {
-            transform: scale(0.92);
         }
 
         .btn img,
