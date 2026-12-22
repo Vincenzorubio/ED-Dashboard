@@ -420,13 +420,22 @@
             transform: scale(0.92);
         }
 
-        .btn img {
-            width: 60px;
-            height: 60px;
+        .btn img,
+        .btn svg.btn-ico {
+            width: 58px;
+            height: 58px;
             object-fit: contain;
             filter: drop-shadow(0 0 4px rgba(var(--primary-rgb), 0.45));
             pointer-events: none;
-            transition: filter 0.12s ease;
+            transition: filter 0.12s ease, color 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+        }
+
+        .btn svg.btn-ico {
+            padding: 12px;
+            color: var(--holo-amber);
+            background: rgba(var(--primary-rgb), 0.07);
+            border: 1px solid rgba(var(--primary-rgb), 0.35);
+            border-radius: 8px;
         }
 
         .btn span {
@@ -440,12 +449,25 @@
             transition: color 0.12s ease, text-shadow 0.12s ease;
         }
 
-        .btn:hover img {
+        .btn:hover img,
+        .btn:hover svg.btn-ico {
             filter: drop-shadow(0 0 8px var(--holo-orange)) brightness(1.25);
         }
 
-        .btn:active img, .btn.active-state img, .btn.is-on img {
-            filter: drop-shadow(0 0 14px var(--holo-amber)) brightness(1.65);
+        .btn:hover svg.btn-ico {
+            border-color: var(--holo-amber);
+            background: rgba(var(--primary-rgb), 0.15);
+        }
+
+        .btn:active img, .btn.active-state img, .btn.is-on img,
+        .btn:active svg.btn-ico, .btn.active-state svg.btn-ico, .btn.is-on svg.btn-ico {
+            filter: drop-shadow(0 0 14px var(--holo-amber)) brightness(1.4);
+        }
+
+        .btn:active svg.btn-ico, .btn.active-state svg.btn-ico, .btn.is-on svg.btn-ico {
+            color: #fff;
+            border-color: var(--holo-amber);
+            background: rgba(var(--primary-rgb), 0.28);
         }
 
         .btn:active span, .btn.active-state span, .btn.is-on span {
@@ -458,11 +480,22 @@
             background: var(--alert-red);
             box-shadow: 0 0 8px var(--alert-red);
         }
-        .btn-alert img { filter: drop-shadow(0 0 4px rgba(255, 42, 0, 0.55)); }
+        .btn-alert img, .btn-alert svg.btn-ico { filter: drop-shadow(0 0 4px rgba(255, 42, 0, 0.55)); }
+        .btn-alert svg.btn-ico {
+            color: var(--alert-red);
+            border-color: rgba(255, 42, 0, 0.45);
+            background: rgba(255, 42, 0, 0.08);
+        }
         .btn-alert span { color: var(--alert-red); }
-        .btn-alert:hover img { filter: drop-shadow(0 0 8px var(--alert-red)) brightness(1.3); }
-        .btn-alert:active img, .btn-alert.active-state img, .btn-alert.is-on img {
-            filter: drop-shadow(0 0 15px var(--alert-red)) brightness(1.75);
+        .btn-alert:hover img, .btn-alert:hover svg.btn-ico { filter: drop-shadow(0 0 8px var(--alert-red)) brightness(1.3); }
+        .btn-alert:active img, .btn-alert.active-state img, .btn-alert.is-on img,
+        .btn-alert:active svg.btn-ico, .btn-alert.active-state svg.btn-ico, .btn-alert.is-on svg.btn-ico {
+            filter: drop-shadow(0 0 15px var(--alert-red)) brightness(1.5);
+        }
+        .btn-alert:active svg.btn-ico, .btn-alert.active-state svg.btn-ico, .btn-alert.is-on svg.btn-ico {
+            color: #fff;
+            border-color: var(--alert-red);
+            background: rgba(255, 42, 0, 0.28);
         }
         .btn-alert:active span, .btn-alert.active-state span, .btn-alert.is-on span {
             color: #fff;
@@ -474,12 +507,25 @@
             background: var(--shield-cyan);
             box-shadow: 0 0 8px var(--shield-cyan);
         }
-        .btn-shield img { filter: drop-shadow(0 0 4px rgba(0, 210, 255, 0.55)); }
+        .btn-shield img, .btn-shield svg.btn-ico { filter: drop-shadow(0 0 4px rgba(0, 210, 255, 0.55)); }
+        .btn-shield svg.btn-ico {
+            color: var(--shield-cyan);
+            border-color: rgba(0, 210, 255, 0.45);
+            background: rgba(0, 210, 255, 0.08);
+        }
         .btn-shield span { color: var(--shield-cyan); }
-        .btn-shield:hover img { filter: drop-shadow(0 0 8px var(--shield-cyan)) brightness(1.3); }
+        .btn-shield:hover img, .btn-shield:hover svg.btn-ico { filter: drop-shadow(0 0 8px var(--shield-cyan)) brightness(1.3); }
         .btn-shield:active img, .btn-shield.active-state img, .btn-shield.is-on img,
-        .btn-cyan.is-on img {
-            filter: drop-shadow(0 0 14px var(--shield-cyan)) brightness(1.6);
+        .btn-cyan.is-on img,
+        .btn-shield:active svg.btn-ico, .btn-shield.active-state svg.btn-ico, .btn-shield.is-on svg.btn-ico,
+        .btn-cyan.is-on svg.btn-ico {
+            filter: drop-shadow(0 0 14px var(--shield-cyan)) brightness(1.5);
+        }
+        .btn-shield:active svg.btn-ico, .btn-shield.active-state svg.btn-ico, .btn-shield.is-on svg.btn-ico,
+        .btn-cyan.is-on svg.btn-ico {
+            color: #fff;
+            border-color: var(--shield-cyan);
+            background: rgba(0, 210, 255, 0.28);
         }
         .btn-shield:active span, .btn-shield.active-state span, .btn-shield.is-on span,
         .btn-cyan.is-on span {
@@ -791,7 +837,7 @@
             gap: 3px;
         }
 
-        .map-dpad .btn img {
+        .map-dpad .btn img, .map-dpad .btn svg.btn-ico {
             width: 46px;
             height: 46px;
         }
@@ -1000,7 +1046,7 @@
             .map-dpad .btn {
                 width: 92px;
             }
-            .map-dpad .btn img {
+            .map-dpad .btn img, .map-dpad .btn svg.btn-ico {
                 width: 68px;
                 height: 68px;
             }
@@ -1096,6 +1142,197 @@
 </head>
 <body>
 
+    <!-- Original Avionics SVG Icon Set (Theme-Aware via currentColor) -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+        <symbol id="ico-jump" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.6 6.2L21 9.5l-4.8 4.2 1.4 6.3L12 16.8 6.4 20l1.4-6.3L3 9.5l6.4-1.3z"/>
+        </symbol>
+        <symbol id="ico-cruise" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/>
+        </symbol>
+        <symbol id="ico-boost" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17l7-7 7 7"/><path d="M5 11l7-7 7 7"/>
+        </symbol>
+        <symbol id="ico-assist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+        </symbol>
+        <symbol id="ico-silent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v3m0 12v3M4.9 4.9l2.1 2.1m10 10l2.1 2.1M3 12h3m12 0h3M4.9 19.1l2.1-2.1m10-10l2.1-2.1"/><circle cx="12" cy="12" r="3"/>
+        </symbol>
+        <symbol id="ico-combat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="7"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+        </symbol>
+        <symbol id="ico-analysis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5-5"/>
+        </symbol>
+        <symbol id="ico-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4v10M7 18h10M8 18l2-4m6 4l-2-4"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/>
+        </symbol>
+        <symbol id="ico-scoop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 13h16l-3 7H7l-3-7z"/><path d="M9 9l3-5 3 5"/>
+        </symbol>
+        <symbol id="ico-lights" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .9 1.6h5.2c.1-.6.4-1.2.9-1.6A6 6 0 0 0 12 3z"/>
+        </symbol>
+        <symbol id="ico-vision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/>
+        </symbol>
+        <symbol id="ico-panel-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6m-6 4h10"/>
+        </symbol>
+        <symbol id="ico-panel-sys" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15v-4m5 4V8m5 7v-2"/>
+        </symbol>
+        <symbol id="ico-panel-com" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5h16v11H8l-4 4V5z"/><path d="M8 9h8m-8 4h5"/>
+        </symbol>
+        <symbol id="ico-panel-role" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>
+        </symbol>
+        <symbol id="ico-gal-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/>
+        </symbol>
+        <symbol id="ico-sys-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="4 3"/><circle cx="18.5" cy="7.5" r="1.5" fill="currentColor"/>
+        </symbol>
+        <symbol id="ico-tgt-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10" cy="12" r="6"/><path d="M17 8l4 4-4 4"/>
+        </symbol>
+        <symbol id="ico-tgt-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="14" cy="12" r="6"/><path d="M7 8l-4 4 4 4"/>
+        </symbol>
+        <symbol id="ico-hostile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l9 9-9 9-9-9z"/><path d="M12 8v4m0 4h.01"/>
+        </symbol>
+        <symbol id="ico-threat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4m0 3h.01"/>
+        </symbol>
+        <symbol id="ico-sub-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="6" width="10" height="12" rx="1"/><path d="M17 9l3 3-3 3"/>
+        </symbol>
+        <symbol id="ico-sub-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="10" y="6" width="10" height="12" rx="1"/><path d="M7 9l-3 3 3 3"/>
+        </symbol>
+        <symbol id="ico-pip-sys" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6l7-3z"/><path d="M12 8v6m-3-3l3-3 3 3"/>
+        </symbol>
+        <symbol id="ico-pip-eng" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19V5m-5 5l5-5 5 5"/><path d="M6 19h12"/>
+        </symbol>
+        <symbol id="ico-pip-wep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17L17 7M11 7h6v6"/><path d="M5 19l4-4"/>
+        </symbol>
+        <symbol id="ico-pip-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12a8 8 0 1 0 3-6.3L4 8"/><path d="M4 3v5h5"/>
+        </symbol>
+        <symbol id="ico-hardpoints" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 4v10M17 4v10M4 14h16v5H4z"/><path d="M7 4l-2 2m4-2l2 2m6-2l-2 2m4-2l2 2"/>
+        </symbol>
+        <symbol id="ico-shield-cell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l8 4v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7l8-4z"/><path d="M12 9v6m-3-3h6"/>
+        </symbol>
+        <symbol id="ico-chaff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v4m-5-1l2 3m8-3l-2 3M5 15l3-2m8 2l-3-2m-1 6v-4"/><circle cx="12" cy="12" r="2"/>
+        </symbol>
+        <symbol id="ico-heatsink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 4v16M12 4v16M17 4v16M4 9h16M4 15h16"/>
+        </symbol>
+        <symbol id="ico-ecm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 1 7 0m-9.5-2.5a8.5 8.5 0 0 1 12 0M8.5 15.5a5 5 0 0 0 7 0m-9.5 2.5a8.5 8.5 0 0 0 12 0"/>
+        </symbol>
+        <symbol id="ico-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v9l6 3"/>
+        </symbol>
+        <symbol id="ico-fss-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4v18h-4"/><path d="M4 12h11m-4-4l4 4-4 4"/>
+        </symbol>
+        <symbol id="ico-fss-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3H5v18h4"/><path d="M20 12H9m4-4l-4 4 4 4"/>
+        </symbol>
+        <symbol id="ico-tune-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/><path d="M8 18l-3 2 3 2"/>
+        </symbol>
+        <symbol id="ico-tune-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/><path d="M16 18l3 2-3 2"/>
+        </symbol>
+        <symbol id="ico-zoom-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6m-3-3h6"/>
+        </symbol>
+        <symbol id="ico-zoom-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/>
+        </symbol>
+        <symbol id="ico-route-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7 16l10-8"/>
+        </symbol>
+        <symbol id="ico-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>
+        </symbol>
+        <symbol id="ico-srv-brake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="7"/><path d="M9 9h6v6H9zM3 12h2m14 0h2"/>
+        </symbol>
+        <symbol id="ico-srv-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/><path d="M4 14l2-5h11l3 5"/>
+        </symbol>
+        <symbol id="ico-srv-turret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10" cy="14" r="4"/><path d="M13 11l7-5M6 18h12"/>
+        </symbol>
+        <symbol id="ico-ship-recall" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 18V6m-5 5l5-5 5 5"/><path d="M4 20h16"/>
+        </symbol>
+        <symbol id="ico-slf-attack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l6 15-6-3-6 3 6-15z"/>
+        </symbol>
+        <symbol id="ico-slf-defend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6l7-3z"/>
+        </symbol>
+        <symbol id="ico-slf-follow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17l5-10 5 10"/><path d="M9 20h6"/>
+        </symbol>
+        <symbol id="ico-slf-hold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>
+        </symbol>
+        <symbol id="ico-slf-recall" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v10m-4-4l4 4 4-4"/><path d="M4 19h16"/>
+        </symbol>
+        <symbol id="ico-slf-switch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 7h11l-3-3m3 3l-3 3M17 17H6l3-3m-3 3l3 3"/>
+        </symbol>
+        <symbol id="ico-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19V5m-6 6l6-6 6 6"/>
+        </symbol>
+        <symbol id="ico-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14m-6-6l6 6 6-6"/>
+        </symbol>
+        <symbol id="ico-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5m6-6l-6 6 6 6"/>
+        </symbol>
+        <symbol id="ico-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14m-6-6l6 6-6 6"/>
+        </symbol>
+        <symbol id="ico-select" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+        </symbol>
+        <symbol id="ico-pitch-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 16c0-5 3-9 7-9s7 4 7 9"/><path d="M12 7l-3 3m3-3l3 3"/>
+        </symbol>
+        <symbol id="ico-pitch-dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 8c0 5 3 9 7 9s7-4 7-9"/><path d="M12 17l-3-3m3 3l3-3"/>
+        </symbol>
+        <symbol id="ico-yaw-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12a8 8 0 1 1 2.3 5.7"/><path d="M4 16v-4h4"/>
+        </symbol>
+        <symbol id="ico-yaw-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 12a8 8 0 1 0-2.3 5.7"/><path d="M20 16v-4h-4"/>
+        </symbol>
+        <symbol id="ico-tab" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h12m-4-4l4 4-4 4M20 4v7M20 17H8m4-4l-4 4 4 4M4 13v7"/>
+        </symbol>
+        <symbol id="ico-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>
+        </symbol>
+    </svg>
+
+
     <div class="radar-bg"></div>
 
     <div class="header-container">
@@ -1157,34 +1394,34 @@
             <div class="panel">
                 <div class="panel-title">FSD &amp; FLIGHT</div>
                 <div class="panel-grid">
-                    <div class="btn toggle-btn" data-key="j" data-icon-off="Icons/Ship/JUMP_stby.png" data-icon-on="Icons/Ship/JUMP_on.png"><img src="Icons/Ship/JUMP_stby.png"><span>JUMP</span></div>
-                    <div class="btn toggle-btn" data-key="k" data-icon-off="Icons/Ship/CRUISE_stby.png" data-icon-on="Icons/Ship/CRUISE_on.png"><img src="Icons/Ship/CRUISE_stby.png"><span>CRUISE</span></div>
-                    <div class="btn" data-key="tab"><img src="Icons/PIP/ENG.png"><span>BOOST</span></div>
-                    <div class="btn toggle-btn" data-key="z" data-icon-off="Icons/Ship/FLIGHT.png" data-icon-on="Icons/Ship/FLIGHT_on.png"><img src="Icons/Ship/FLIGHT.png"><span>ASSIST</span></div>
-                    <div class="btn toggle-btn" data-key="delete" data-icon-off="Icons/Ship/SILENT.png" data-icon-on="Icons/Ship/SILENT_on.png"><img src="Icons/Ship/SILENT.png"><span>SILENT</span></div>
-                    <div class="btn btn-cyan toggle-btn" data-key="hud_mode" data-icon-off="Icons/Mode/WEAPON.png" data-icon-on="Icons/Mode/ANALYSIS.png"><img src="Icons/Mode/WEAPON.png"><span>SCAN / FIGHT</span></div>
+                    <div class="btn toggle-btn" data-key="j"><svg class="btn-ico"><use href="#ico-jump"/></svg><span>JUMP</span></div>
+                    <div class="btn toggle-btn" data-key="k"><svg class="btn-ico"><use href="#ico-cruise"/></svg><span>CRUISE</span></div>
+                    <div class="btn" data-key="tab"><svg class="btn-ico"><use href="#ico-boost"/></svg><span>BOOST</span></div>
+                    <div class="btn toggle-btn" data-key="z"><svg class="btn-ico"><use href="#ico-assist"/></svg><span>ASSIST</span></div>
+                    <div class="btn toggle-btn" data-key="delete"><svg class="btn-ico"><use href="#ico-silent"/></svg><span>SILENT</span></div>
+                    <div class="btn btn-cyan toggle-btn" data-key="hud_mode" data-svg-off="ico-combat" data-svg-on="ico-analysis"><svg class="btn-ico"><use href="#ico-combat"/></svg><span>SCAN / FIGHT</span></div>
                 </div>
             </div>
 
             <div class="panel">
                 <div class="panel-title">SHIP SYSTEMS</div>
                 <div class="panel-grid">
-                    <div class="btn toggle-btn" data-key="l" data-icon-off="Icons/Ship/GEAR.png" data-icon-on="Icons/Ship/GEAR_on.png"><img src="Icons/Ship/GEAR.png"><span>GEAR</span></div>
-                    <div class="btn toggle-btn" data-key="home" data-icon-off="Icons/Ship/CARGO_SCOOP.png" data-icon-on="Icons/Ship/CARGO_SCOOP_on.png"><img src="Icons/Ship/CARGO_SCOOP.png"><span>SCOOP</span></div>
-                    <div class="btn toggle-btn" data-key="light" data-icon-off="Icons/Ship/LIGHT.png" data-icon-on="Icons/Ship/LIGHT_on.png"><img src="Icons/Ship/LIGHT.png"><span>LIGHTS</span></div>
-                    <div class="btn toggle-btn" data-key="i" data-icon-off="Icons/Ship/NIGHT_VISION.png" data-icon-on="Icons/Ship/NIGHT_VISION_on.png"><img src="Icons/Ship/NIGHT_VISION.png"><span>VISION</span></div>
+                    <div class="btn toggle-btn" data-key="l"><svg class="btn-ico"><use href="#ico-gear"/></svg><span>GEAR</span></div>
+                    <div class="btn toggle-btn" data-key="home"><svg class="btn-ico"><use href="#ico-scoop"/></svg><span>SCOOP</span></div>
+                    <div class="btn toggle-btn" data-key="light"><svg class="btn-ico"><use href="#ico-lights"/></svg><span>LIGHTS</span></div>
+                    <div class="btn toggle-btn" data-key="i"><svg class="btn-ico"><use href="#ico-vision"/></svg><span>VISION</span></div>
                 </div>
             </div>
 
             <div class="panel">
                 <div class="panel-title">HUD PANELS</div>
                 <div class="panel-grid">
-                    <div class="btn" data-key="1" data-gui="2"><img src="Icons/Mode/PANEL_TARGET.png"><span>TARGET</span></div>
-                    <div class="btn" data-key="4" data-gui="1"><img src="Icons/Mode/PANEL_SHIP.png"><span>SYSTEM</span></div>
-                    <div class="btn" data-key="2" data-gui="3"><img src="Icons/Mode/PANEL_COM.png"><span>COMMS</span></div>
-                    <div class="btn" data-key="3" data-gui="4"><img src="Icons/Mode/ROLE.png"><span>ROLE</span></div>
-                    <div class="btn" data-key="m" data-gui="6"><img src="Icons/Mode/MODE_GAL_on.png"><span>GAL MAP</span></div>
-                    <div class="btn" data-key="o" data-gui="7"><img src="Icons/Mode/MODE_SYS_on.png"><span>SYS MAP</span></div>
+                    <div class="btn" data-key="1" data-gui="2"><svg class="btn-ico"><use href="#ico-panel-target"/></svg><span>TARGET</span></div>
+                    <div class="btn" data-key="4" data-gui="1"><svg class="btn-ico"><use href="#ico-panel-sys"/></svg><span>SYSTEM</span></div>
+                    <div class="btn" data-key="2" data-gui="3"><svg class="btn-ico"><use href="#ico-panel-com"/></svg><span>COMMS</span></div>
+                    <div class="btn" data-key="3" data-gui="4"><svg class="btn-ico"><use href="#ico-panel-role"/></svg><span>ROLE</span></div>
+                    <div class="btn" data-key="m" data-gui="6"><svg class="btn-ico"><use href="#ico-gal-map"/></svg><span>GAL MAP</span></div>
+                    <div class="btn" data-key="o" data-gui="7"><svg class="btn-ico"><use href="#ico-sys-map"/></svg><span>SYS MAP</span></div>
                 </div>
             </div>
         </div>
@@ -1194,34 +1431,34 @@
             <div class="panel">
                 <div class="panel-title">TARGETING</div>
                 <div class="panel-grid">
-                    <div class="btn" data-key="g"><img src="Icons/Target/TARGET_NEXT.png"><span>NEXT TGT</span></div>
-                    <div class="btn" data-key="prev"><img src="Icons/Target/TARGET_PREV.png"><span>PREV TGT</span></div>
-                    <div class="btn btn-alert" data-key="h"><img src="Icons/Target/TARGET_HOSTILE_NEXT.png"><span>HOSTILE</span></div>
-                    <div class="btn btn-alert" data-key="y"><img src="Icons/Target/TARGET_THREAT_ALERT.png"><span>THREAT</span></div>
-                    <div class="btn" data-key="sub"><img src="Icons/Target/TARGET_SUB_NEXT.png"><span>NEXT SUB</span></div>
-                    <div class="btn" data-key="prev_sub"><img src="Icons/Target/TARGET_SUB_NEXT.png" style="transform: scaleX(-1);"><span>PREV SUB</span></div>
+                    <div class="btn" data-key="g"><svg class="btn-ico"><use href="#ico-tgt-next"/></svg><span>NEXT TGT</span></div>
+                    <div class="btn" data-key="prev"><svg class="btn-ico"><use href="#ico-tgt-prev"/></svg><span>PREV TGT</span></div>
+                    <div class="btn btn-alert" data-key="h"><svg class="btn-ico"><use href="#ico-hostile"/></svg><span>HOSTILE</span></div>
+                    <div class="btn btn-alert" data-key="y"><svg class="btn-ico"><use href="#ico-threat"/></svg><span>THREAT</span></div>
+                    <div class="btn" data-key="sub"><svg class="btn-ico"><use href="#ico-sub-next"/></svg><span>NEXT SUB</span></div>
+                    <div class="btn" data-key="prev_sub"><svg class="btn-ico"><use href="#ico-sub-prev"/></svg><span>PREV SUB</span></div>
                 </div>
             </div>
 
             <div class="panel">
                 <div class="panel-title">POWER DISTRIBUTOR (1:1)</div>
                 <div class="panel-grid">
-                    <div class="btn" data-key="left"><img src="Icons/PIP/SYS.png"><span>SYS +1</span></div>
-                    <div class="btn" data-key="up"><img src="Icons/PIP/ENG.png"><span>ENG +1</span></div>
-                    <div class="btn" data-key="right"><img src="Icons/PIP/WEP.png"><span>WEP +1</span></div>
-                    <div class="btn" data-key="down"><img src="Icons/PIP/RESET.png"><span>PIP RESET</span></div>
+                    <div class="btn" data-key="left"><svg class="btn-ico"><use href="#ico-pip-sys"/></svg><span>SYS +1</span></div>
+                    <div class="btn" data-key="up"><svg class="btn-ico"><use href="#ico-pip-eng"/></svg><span>ENG +1</span></div>
+                    <div class="btn" data-key="right"><svg class="btn-ico"><use href="#ico-pip-wep"/></svg><span>WEP +1</span></div>
+                    <div class="btn" data-key="down"><svg class="btn-ico"><use href="#ico-pip-reset"/></svg><span>PIP RESET</span></div>
                 </div>
             </div>
 
             <div class="panel">
                 <div class="panel-title">WEAPONS &amp; DEFENSE</div>
                 <div class="panel-grid">
-                    <div class="btn btn-alert toggle-btn" data-key="u" data-icon-off="Icons/Ship/HARDPOINTS.png" data-icon-on="Icons/Ship/HARDPOINTS_on.png"><img src="Icons/Ship/HARDPOINTS.png"><span>WEAPONS</span></div>
-                    <div class="btn btn-shield" data-key="b"><img src="Icons/Countermeasures/SHIELD_CELL.png"><span>SHIELD</span></div>
-                    <div class="btn" data-key="c"><img src="Icons/Countermeasures/CHAFF.png"><span>CHAFF</span></div>
-                    <div class="btn" data-key="v"><img src="Icons/Countermeasures/HEAT_SINK.png"><span>HEAT SINK</span></div>
-                    <div class="btn" data-key="ecm"><img src="Icons/Countermeasures/ECM.png"><span>ECM</span></div>
-                    <div class="btn btn-cyan toggle-btn" data-key="hud_mode" data-icon-off="Icons/Mode/WEAPON.png" data-icon-on="Icons/Mode/ANALYSIS.png"><img src="Icons/Mode/WEAPON.png"><span>SCAN / FIGHT</span></div>
+                    <div class="btn btn-alert toggle-btn" data-key="u"><svg class="btn-ico"><use href="#ico-hardpoints"/></svg><span>WEAPONS</span></div>
+                    <div class="btn btn-shield" data-key="b"><svg class="btn-ico"><use href="#ico-shield-cell"/></svg><span>SHIELD</span></div>
+                    <div class="btn" data-key="c"><svg class="btn-ico"><use href="#ico-chaff"/></svg><span>CHAFF</span></div>
+                    <div class="btn" data-key="v"><svg class="btn-ico"><use href="#ico-heatsink"/></svg><span>HEAT SINK</span></div>
+                    <div class="btn" data-key="ecm"><svg class="btn-ico"><use href="#ico-ecm"/></svg><span>ECM</span></div>
+                    <div class="btn btn-cyan toggle-btn" data-key="hud_mode" data-svg-off="ico-combat" data-svg-on="ico-analysis"><svg class="btn-ico"><use href="#ico-combat"/></svg><span>SCAN / FIGHT</span></div>
                 </div>
             </div>
         </div>
@@ -1231,30 +1468,30 @@
             <div class="panel">
                 <div class="panel-title">SCANNER (FSS)</div>
                 <div class="panel-grid">
-                    <div class="btn btn-cyan toggle-btn" data-key="hud_mode" data-icon-off="Icons/Mode/WEAPON.png" data-icon-on="Icons/Mode/ANALYSIS.png"><img src="Icons/Mode/WEAPON.png"><span>SCAN / FIGHT</span></div>
-                    <div class="btn" data-key="mouse1"><img src="Icons/FSS/SCAN.png"><span>SCAN</span></div>
-                    <div class="btn" data-key="'"><img src="Icons/FSS/IN.png"><span>FSS IN</span></div>
-                    <div class="btn" data-key="backspace"><img src="Icons/FSS/OUT.png"><span>FSS OUT</span></div>
+                    <div class="btn btn-cyan toggle-btn" data-key="hud_mode" data-svg-off="ico-combat" data-svg-on="ico-analysis"><svg class="btn-ico"><use href="#ico-combat"/></svg><span>SCAN / FIGHT</span></div>
+                    <div class="btn" data-key="mouse1"><svg class="btn-ico"><use href="#ico-scan"/></svg><span>SCAN</span></div>
+                    <div class="btn" data-key="'"><svg class="btn-ico"><use href="#ico-fss-in"/></svg><span>FSS IN</span></div>
+                    <div class="btn" data-key="backspace"><svg class="btn-ico"><use href="#ico-fss-out"/></svg><span>FSS OUT</span></div>
                 </div>
             </div>
 
             <div class="panel">
                 <div class="panel-title">TUNING &amp; ZOOM</div>
                 <div class="panel-grid">
-                    <div class="btn" data-key="q"><img src="Icons/FSS/TUNE_LEFT.png"><span>TUNE L</span></div>
-                    <div class="btn" data-key="e"><img src="Icons/FSS/TUNE_RIGHT.png"><span>TUNE R</span></div>
-                    <div class="btn" data-key="zoom_in"><img src="Icons/FSS/ZOOM_IN.png"><span>ZOOM IN</span></div>
-                    <div class="btn" data-key="zoom_out"><img src="Icons/FSS/ZOOM_OUT.png"><span>ZOOM OUT</span></div>
+                    <div class="btn" data-key="q"><svg class="btn-ico"><use href="#ico-tune-l"/></svg><span>TUNE L</span></div>
+                    <div class="btn" data-key="e"><svg class="btn-ico"><use href="#ico-tune-r"/></svg><span>TUNE R</span></div>
+                    <div class="btn" data-key="zoom_in"><svg class="btn-ico"><use href="#ico-zoom-in"/></svg><span>ZOOM IN</span></div>
+                    <div class="btn" data-key="zoom_out"><svg class="btn-ico"><use href="#ico-zoom-out"/></svg><span>ZOOM OUT</span></div>
                 </div>
             </div>
 
             <div class="panel">
                 <div class="panel-title">NAVIGATION &amp; CAM</div>
                 <div class="panel-grid">
-                    <div class="btn" data-key="route_next"><img src="Icons/Target/TARGET_ROUTE.png"><span>NEXT ROUTE</span></div>
-                    <div class="btn" data-key="m" data-gui="6"><img src="Icons/Mode/MODE_GAL_on.png"><span>GAL MAP</span></div>
-                    <div class="btn" data-key="o" data-gui="7"><img src="Icons/Mode/MODE_SYS_on.png"><span>SYS MAP</span></div>
-                    <div class="btn toggle-btn" data-key="cam_toggle" data-icon-off="Icons/Mode/MODE_CAM_off.png" data-icon-on="Icons/Mode/MODE_CAM_on.png"><img src="Icons/Mode/MODE_CAM_off.png"><span>CAMERA</span></div>
+                    <div class="btn" data-key="route_next"><svg class="btn-ico"><use href="#ico-route-next"/></svg><span>NEXT ROUTE</span></div>
+                    <div class="btn" data-key="m" data-gui="6"><svg class="btn-ico"><use href="#ico-gal-map"/></svg><span>GAL MAP</span></div>
+                    <div class="btn" data-key="o" data-gui="7"><svg class="btn-ico"><use href="#ico-sys-map"/></svg><span>SYS MAP</span></div>
+                    <div class="btn toggle-btn" data-key="cam_toggle"><svg class="btn-ico"><use href="#ico-cam"/></svg><span>CAMERA</span></div>
                 </div>
             </div>
         </div>
@@ -1264,31 +1501,31 @@
             <div class="panel">
                 <div class="panel-title">SRV CONTROLS</div>
                 <div class="panel-grid">
-                    <div class="btn toggle-btn" data-key="srv_brake" data-icon-off="Icons/Ship/SRV_BRAKE.png" data-icon-on="Icons/Ship/SRV_BRAKE_on.png"><img src="Icons/Ship/SRV_BRAKE.png"><span>BRAKE</span></div>
-                    <div class="btn toggle-btn" data-key="srv_assist" data-icon-off="Icons/Ship/SRV_DRIVE.png" data-icon-on="Icons/Ship/SRV_DRIVE_on.png"><img src="Icons/Ship/SRV_DRIVE.png"><span>DRIVE AST</span></div>
-                    <div class="btn toggle-btn" data-key="srv_turret" data-icon-off="Icons/Ship/SRV_TURRET.png" data-icon-on="Icons/Ship/SRV_TURRET_on.png"><img src="Icons/Ship/SRV_TURRET.png"><span>TURRET</span></div>
-                    <div class="btn" data-key="ship_recall"><img src="Icons/Ship/SHIP_CALL.png"><span>RECALL</span></div>
+                    <div class="btn toggle-btn" data-key="srv_brake"><svg class="btn-ico"><use href="#ico-srv-brake"/></svg><span>BRAKE</span></div>
+                    <div class="btn toggle-btn" data-key="srv_assist"><svg class="btn-ico"><use href="#ico-srv-drive"/></svg><span>DRIVE AST</span></div>
+                    <div class="btn toggle-btn" data-key="srv_turret"><svg class="btn-ico"><use href="#ico-srv-turret"/></svg><span>TURRET</span></div>
+                    <div class="btn" data-key="ship_recall"><svg class="btn-ico"><use href="#ico-ship-recall"/></svg><span>RECALL</span></div>
                 </div>
             </div>
 
             <div class="panel">
                 <div class="panel-title">SURFACE SYSTEMS</div>
                 <div class="panel-grid">
-                    <div class="btn toggle-btn" data-key="home" data-icon-off="Icons/Ship/CARGO_SCOOP.png" data-icon-on="Icons/Ship/CARGO_SCOOP_on.png"><img src="Icons/Ship/CARGO_SCOOP.png"><span>SCOOP</span></div>
-                    <div class="btn toggle-btn" data-key="light" data-icon-off="Icons/Ship/LIGHT.png" data-icon-on="Icons/Ship/LIGHT_on.png"><img src="Icons/Ship/LIGHT.png"><span>LIGHTS</span></div>
-                    <div class="btn toggle-btn" data-key="i" data-icon-off="Icons/Ship/NIGHT_VISION.png" data-icon-on="Icons/Ship/NIGHT_VISION_on.png"><img src="Icons/Ship/NIGHT_VISION.png"><span>VISION</span></div>
+                    <div class="btn toggle-btn" data-key="home"><svg class="btn-ico"><use href="#ico-scoop"/></svg><span>SCOOP</span></div>
+                    <div class="btn toggle-btn" data-key="light"><svg class="btn-ico"><use href="#ico-lights"/></svg><span>LIGHTS</span></div>
+                    <div class="btn toggle-btn" data-key="i"><svg class="btn-ico"><use href="#ico-vision"/></svg><span>VISION</span></div>
                 </div>
             </div>
 
             <div class="panel">
                 <div class="panel-title">FIGHTER (SLF)</div>
                 <div class="panel-grid">
-                    <div class="btn btn-alert" data-key="slf_attack"><img src="Icons/Fighter/ATTACK.png"><span>ATTACK</span></div>
-                    <div class="btn btn-shield" data-key="slf_defend"><img src="Icons/Fighter/DEFEND.png"><span>DEFEND</span></div>
-                    <div class="btn" data-key="slf_follow"><img src="Icons/Fighter/FOLLOW.png"><span>FOLLOW</span></div>
-                    <div class="btn" data-key="slf_hold"><img src="Icons/Fighter/HOLD.png"><span>HOLD</span></div>
-                    <div class="btn" data-key="slf_recall"><img src="Icons/Fighter/RECALL.png"><span>DOCK SLF</span></div>
-                    <div class="btn" data-key="slf_switch"><img src="Icons/Fighter/SWITCH.png"><span>SWITCH</span></div>
+                    <div class="btn btn-alert" data-key="slf_attack"><svg class="btn-ico"><use href="#ico-slf-attack"/></svg><span>ATTACK</span></div>
+                    <div class="btn btn-shield" data-key="slf_defend"><svg class="btn-ico"><use href="#ico-slf-defend"/></svg><span>DEFEND</span></div>
+                    <div class="btn" data-key="slf_follow"><svg class="btn-ico"><use href="#ico-slf-follow"/></svg><span>FOLLOW</span></div>
+                    <div class="btn" data-key="slf_hold"><svg class="btn-ico"><use href="#ico-slf-hold"/></svg><span>HOLD</span></div>
+                    <div class="btn" data-key="slf_recall"><svg class="btn-ico"><use href="#ico-slf-recall"/></svg><span>DOCK SLF</span></div>
+                    <div class="btn" data-key="slf_switch"><svg class="btn-ico"><use href="#ico-slf-switch"/></svg><span>SWITCH</span></div>
                 </div>
             </div>
         </div>
@@ -1359,22 +1596,22 @@
             <div class="panel">
                 <div class="panel-title">MAP MOVEMENT &amp; SELECTION</div>
                 <div class="map-dpad">
-                    <div class="btn dpad-up" data-key="w"><img src="Icons/Map/UP_dbl.png"><span>UP</span></div>
-                    <div class="btn dpad-left" data-key="a"><img src="Icons/Map/LEFT_bl.png"><span>LEFT</span></div>
-                    <div class="btn dpad-center" data-key="ui_enter"><img src="Icons/UI/SELECT_wt.png"><span>SELECT</span></div>
-                    <div class="btn dpad-right" data-key="d"><img src="Icons/Map/RIGHT_bl.png"><span>RIGHT</span></div>
-                    <div class="btn dpad-down" data-key="s"><img src="Icons/Map/DOWN_dbl.png"><span>DOWN</span></div>
+                    <div class="btn dpad-up" data-key="w"><svg class="btn-ico"><use href="#ico-up"/></svg><span>UP</span></div>
+                    <div class="btn dpad-left" data-key="a"><svg class="btn-ico"><use href="#ico-left"/></svg><span>LEFT</span></div>
+                    <div class="btn dpad-center" data-key="ui_enter"><svg class="btn-ico"><use href="#ico-select"/></svg><span>SELECT</span></div>
+                    <div class="btn dpad-right" data-key="d"><svg class="btn-ico"><use href="#ico-right"/></svg><span>RIGHT</span></div>
+                    <div class="btn dpad-down" data-key="s"><svg class="btn-ico"><use href="#ico-down"/></svg><span>DOWN</span></div>
                 </div>
 
                 <div class="panel-grid">
-                    <div class="btn" data-key="zoom_in"><img src="Icons/Map/ZOOM_IN_bl.png"><span>ZOOM IN</span></div>
-                    <div class="btn" data-key="zoom_out"><img src="Icons/Map/ZOOM_OUT_bl.png"><span>ZOOM OUT</span></div>
-                    <div class="btn" data-key="r"><img src="Icons/Map/PITCH_1_dbl.png"><span>PITCH +</span></div>
-                    <div class="btn" data-key="f"><img src="Icons/Map/PITCH_2_dbl.png"><span>PITCH -</span></div>
-                    <div class="btn" data-key="q"><img src="Icons/Map/YAW_1_dbl.png"><span>YAW L</span></div>
-                    <div class="btn" data-key="e"><img src="Icons/Map/YAW_2_dbl.png"><span>YAW R</span></div>
-                    <div class="btn" data-key="tab"><img src="Icons/UI/TAB_gr.png"><span>TAB</span></div>
-                    <div class="btn" data-key="backspace"><img src="Icons/UI/BACK_wt.png"><span>BACK</span></div>
+                    <div class="btn" data-key="zoom_in"><svg class="btn-ico"><use href="#ico-zoom-in"/></svg><span>ZOOM IN</span></div>
+                    <div class="btn" data-key="zoom_out"><svg class="btn-ico"><use href="#ico-zoom-out"/></svg><span>ZOOM OUT</span></div>
+                    <div class="btn" data-key="r"><svg class="btn-ico"><use href="#ico-pitch-up"/></svg><span>PITCH +</span></div>
+                    <div class="btn" data-key="f"><svg class="btn-ico"><use href="#ico-pitch-dn"/></svg><span>PITCH -</span></div>
+                    <div class="btn" data-key="q"><svg class="btn-ico"><use href="#ico-yaw-l"/></svg><span>YAW L</span></div>
+                    <div class="btn" data-key="e"><svg class="btn-ico"><use href="#ico-yaw-r"/></svg><span>YAW R</span></div>
+                    <div class="btn" data-key="tab"><svg class="btn-ico"><use href="#ico-tab"/></svg><span>TAB</span></div>
+                    <div class="btn" data-key="backspace"><svg class="btn-ico"><use href="#ico-back"/></svg><span>BACK</span></div>
                 </div>
             </div>
 
@@ -1521,11 +1758,18 @@
                     const img = btn.querySelector('img');
                     const iconOff = btn.getAttribute('data-icon-off');
                     const iconOn = btn.getAttribute('data-icon-on');
+                    const useEl = btn.querySelector('svg use');
+                    const svgOff = btn.getAttribute('data-svg-off');
+                    const svgOn = btn.getAttribute('data-svg-on');
                     btn.dataset.toggled = state ? "true" : "false";
                     btn.classList.toggle('is-on', !!state);
                     if (img) {
                         if (state && iconOn) img.src = iconOn;
                         else if (!state && iconOff) img.src = iconOff;
+                    }
+                    if (useEl) {
+                        if (state && svgOn) useEl.setAttribute('href', '#' + svgOn);
+                        else if (!state && svgOff) useEl.setAttribute('href', '#' + svgOff);
                     }
                 }
             });
