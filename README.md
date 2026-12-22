@@ -6,6 +6,8 @@ Reads `Status.json`, `NavRoute.json`, and your `Journal.*.log` locally on your P
 
 🌐 **Landing Page & Interactive Preview:** https://vincenzorubio.github.io/ED-Dashboard/
 
+![ED Cockpit MFD — Cockpit View](docs/assets/shots/cyan/cockpit.png)
+
 ---
 
 ## Why 1:1 Only?
@@ -25,6 +27,18 @@ ED Cockpit MFD is built to respect **Frontier's Terms of Service**:
 - **25 LY Escape Scanner (EDSM)** — Scans nearby populated systems from your current Journal location so you can copy a destination in one tap and high-wake (`1:1`).
 - **Customizable HUD Themes** — Switch between **Ice Cyan**, **Amber**, **Crimson**, **Emerald**, **Stealth**, or any custom color. Saved locally in `settings.json` and synced across all connected devices.
 - **Auto-Import Keybinds** — Imports keyboard bindings from Elite Dangerous `Custom.4.2.binds` or lets you rebind any action directly from the tablet.
+
+---
+
+## Screenshots
+
+| Galaxy Map & Touch Keypad | Combat & 25 LY Escape |
+| :---: | :---: |
+| ![Galaxy Map & Touch Keypad](docs/assets/shots/cyan/map.png) | ![Combat & Escape](docs/assets/shots/cyan/combat.png) |
+
+| Keybinds & HUD Themes | Amber Cockpit Theme |
+| :---: | :---: |
+| ![Settings & Keybinds](docs/assets/shots/cyan/settings.png) | ![Amber Theme](docs/assets/shots/amber/cockpit.png) |
 
 ---
 
