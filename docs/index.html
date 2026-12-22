@@ -585,7 +585,7 @@
                 </div>
                 <div>
                     <div class="feature-media">
-                        <img src="assets/themes-split.png" alt="5-column split showing Ice Cyan, Amber, Crimson, Emerald, and Stealth themes">
+                        <img id="img-themes" src="assets/shots/cyan/cockpit.png" alt="HUD color theme preview">
                     </div>
                     <div class="split-labels">
                         <button class="split-btn active" data-theme="cyan" onclick="applySiteTheme('cyan')"><span class="split-dot" style="background:#00C3FF"></span>Cyan</button>
@@ -663,6 +663,7 @@
             document.getElementById('img-map').src = `assets/shots/${themeId}/map.png`;
             document.getElementById('img-combat').src = `assets/shots/${themeId}/combat.png`;
             document.getElementById('img-settings').src = `assets/shots/${themeId}/settings.png`;
+            document.getElementById('img-themes').src = `assets/shots/${themeId}/cockpit.png`;
 
             document.querySelectorAll('.split-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.theme === themeId);
