@@ -438,6 +438,90 @@
             border-radius: 8px;
         }
 
+        /* Two-tone Avionics Annunciator Tile */
+        .mfd-tile {
+            width: 58px;
+            height: 58px;
+            border: 1px solid rgba(var(--primary-rgb), 0.45);
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: rgba(5, 7, 10, 0.9);
+            pointer-events: none;
+            transition: border-color 0.12s ease, box-shadow 0.12s ease;
+        }
+        .mfd-tile-top {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.52rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            line-height: 1.1;
+            padding: 2px 3px;
+            color: rgba(var(--primary-bright-rgb), 0.92);
+            background: rgba(var(--primary-rgb), 0.08);
+        }
+        .mfd-tile-bot {
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.56rem;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            color: var(--holo-amber);
+            background: rgba(var(--primary-rgb), 0.22);
+            border-top: 1px solid rgba(var(--primary-rgb), 0.35);
+            transition: background 0.12s ease, color 0.12s ease;
+        }
+        .btn:hover .mfd-tile {
+            border-color: var(--holo-amber);
+        }
+        .btn:active .mfd-tile, .btn.active-state .mfd-tile, .btn.is-on .mfd-tile {
+            border-color: var(--holo-amber);
+            box-shadow: 0 0 12px rgba(var(--primary-rgb), 0.5);
+        }
+        .btn:active .mfd-tile-bot, .btn.active-state .mfd-tile-bot, .btn.is-on .mfd-tile-bot {
+            background: var(--holo-amber);
+            color: #05070A;
+        }
+        .btn.btn-alert .mfd-tile {
+            border-color: rgba(255, 42, 0, 0.5);
+        }
+        .btn.btn-alert .mfd-tile-top {
+            color: var(--alert-red);
+            background: rgba(255, 42, 0, 0.08);
+        }
+        .btn.btn-alert .mfd-tile-bot {
+            color: var(--alert-red);
+            background: rgba(255, 42, 0, 0.2);
+            border-top-color: rgba(255, 42, 0, 0.4);
+        }
+        .btn.btn-alert.is-on .mfd-tile, .btn.btn-alert:active .mfd-tile {
+            border-color: var(--alert-red);
+            box-shadow: 0 0 14px rgba(255, 42, 0, 0.6);
+        }
+        .btn.btn-alert.is-on .mfd-tile-bot, .btn.btn-alert:active .mfd-tile-bot {
+            background: var(--alert-red);
+            color: #fff;
+        }
+        .btn.btn-cyan.is-on .mfd-tile {
+            border-color: var(--shield-cyan);
+            box-shadow: 0 0 14px rgba(0, 210, 255, 0.55);
+        }
+        .btn.btn-cyan.is-on .mfd-tile-top {
+            color: var(--shield-cyan);
+            background: rgba(0, 210, 255, 0.1);
+        }
+        .btn.btn-cyan.is-on .mfd-tile-bot {
+            background: var(--shield-cyan);
+            color: #05070A;
+        }
+
         .btn span {
             font-size: 0.64rem;
             color: rgba(var(--primary-bright-rgb), 0.88);
@@ -1394,22 +1478,22 @@
             <div class="panel">
                 <div class="panel-title">FSD &amp; FLIGHT</div>
                 <div class="panel-grid">
-                    <div class="btn toggle-btn" data-key="j"><svg class="btn-ico"><use href="#ico-jump"/></svg><span>JUMP</span></div>
-                    <div class="btn toggle-btn" data-key="k"><svg class="btn-ico"><use href="#ico-cruise"/></svg><span>CRUISE</span></div>
-                    <div class="btn" data-key="tab"><svg class="btn-ico"><use href="#ico-boost"/></svg><span>BOOST</span></div>
-                    <div class="btn toggle-btn" data-key="z"><svg class="btn-ico"><use href="#ico-assist"/></svg><span>ASSIST</span></div>
-                    <div class="btn toggle-btn" data-key="delete"><svg class="btn-ico"><use href="#ico-silent"/></svg><span>SILENT</span></div>
-                    <div class="btn btn-cyan toggle-btn" data-key="hud_mode" data-svg-off="ico-combat" data-svg-on="ico-analysis"><svg class="btn-ico"><use href="#ico-combat"/></svg><span>SCAN / FIGHT</span></div>
+                    <div class="btn toggle-btn" data-key="j" data-text-off="STBY" data-text-on="JUMP"><div class="mfd-tile"><div class="mfd-tile-top">JDRIVE</div><div class="mfd-tile-bot">STBY</div></div><span>JUMP</span></div>
+                    <div class="btn toggle-btn" data-key="k" data-text-off="STBY" data-text-on="ON"><div class="mfd-tile"><div class="mfd-tile-top">SUPER<br>CRUISE</div><div class="mfd-tile-bot">STBY</div></div><span>CRUISE</span></div>
+                    <div class="btn" data-key="tab"><div class="mfd-tile"><div class="mfd-tile-top">ENGINE</div><div class="mfd-tile-bot">BOOST</div></div><span>BOOST</span></div>
+                    <div class="btn toggle-btn" data-key="z" data-text-off="ON" data-text-on="OFF"><div class="mfd-tile"><div class="mfd-tile-top">FLIGHT<br>ASSIST</div><div class="mfd-tile-bot">ON</div></div><span>ASSIST</span></div>
+                    <div class="btn toggle-btn" data-key="delete" data-text-off="OFF" data-text-on="ON"><div class="mfd-tile"><div class="mfd-tile-top">SILENT<br>RUN</div><div class="mfd-tile-bot">OFF</div></div><span>SILENT</span></div>
+                    <div class="btn btn-cyan toggle-btn" data-key="hud_mode" data-top-off="COMBAT MODE" data-top-on="ANALYSIS MODE" data-text-off="ACTIVE" data-text-on="ACTIVE"><div class="mfd-tile"><div class="mfd-tile-top">COMBAT MODE</div><div class="mfd-tile-bot">ACTIVE</div></div><span>SCAN / FIGHT</span></div>
                 </div>
             </div>
 
             <div class="panel">
                 <div class="panel-title">SHIP SYSTEMS</div>
                 <div class="panel-grid">
-                    <div class="btn toggle-btn" data-key="l"><svg class="btn-ico"><use href="#ico-gear"/></svg><span>GEAR</span></div>
-                    <div class="btn toggle-btn" data-key="home"><svg class="btn-ico"><use href="#ico-scoop"/></svg><span>SCOOP</span></div>
-                    <div class="btn toggle-btn" data-key="light"><svg class="btn-ico"><use href="#ico-lights"/></svg><span>LIGHTS</span></div>
-                    <div class="btn toggle-btn" data-key="i"><svg class="btn-ico"><use href="#ico-vision"/></svg><span>VISION</span></div>
+                    <div class="btn toggle-btn" data-key="l" data-text-off="UP" data-text-on="DEPLY"><div class="mfd-tile"><div class="mfd-tile-top">GEAR</div><div class="mfd-tile-bot">UP</div></div><span>GEAR</span></div>
+                    <div class="btn toggle-btn" data-key="home" data-text-off="RETR" data-text-on="DEPLY"><div class="mfd-tile"><div class="mfd-tile-top">CARGO<br>SCOOP</div><div class="mfd-tile-bot">RETR</div></div><span>SCOOP</span></div>
+                    <div class="btn toggle-btn" data-key="light" data-text-off="OFF" data-text-on="ON"><div class="mfd-tile"><div class="mfd-tile-top">HEAD<br>LIGHT</div><div class="mfd-tile-bot">OFF</div></div><span>LIGHTS</span></div>
+                    <div class="btn toggle-btn" data-key="i" data-text-off="OFF" data-text-on="ON"><div class="mfd-tile"><div class="mfd-tile-top">NIGHT<br>VISION</div><div class="mfd-tile-bot">OFF</div></div><span>VISION</span></div>
                 </div>
             </div>
 
@@ -1453,12 +1537,12 @@
             <div class="panel">
                 <div class="panel-title">WEAPONS &amp; DEFENSE</div>
                 <div class="panel-grid">
-                    <div class="btn btn-alert toggle-btn" data-key="u"><svg class="btn-ico"><use href="#ico-hardpoints"/></svg><span>WEAPONS</span></div>
+                    <div class="btn btn-alert toggle-btn" data-key="u" data-text-off="RETR" data-text-on="DEPLY"><div class="mfd-tile"><div class="mfd-tile-top">WEAPONS</div><div class="mfd-tile-bot">RETR</div></div><span>WEAPONS</span></div>
                     <div class="btn btn-shield" data-key="b"><svg class="btn-ico"><use href="#ico-shield-cell"/></svg><span>SHIELD</span></div>
                     <div class="btn" data-key="c"><svg class="btn-ico"><use href="#ico-chaff"/></svg><span>CHAFF</span></div>
                     <div class="btn" data-key="v"><svg class="btn-ico"><use href="#ico-heatsink"/></svg><span>HEAT SINK</span></div>
                     <div class="btn" data-key="ecm"><svg class="btn-ico"><use href="#ico-ecm"/></svg><span>ECM</span></div>
-                    <div class="btn btn-cyan toggle-btn" data-key="hud_mode" data-svg-off="ico-combat" data-svg-on="ico-analysis"><svg class="btn-ico"><use href="#ico-combat"/></svg><span>SCAN / FIGHT</span></div>
+                    <div class="btn btn-cyan toggle-btn" data-key="hud_mode" data-top-off="COMBAT MODE" data-top-on="ANALYSIS MODE" data-text-off="ACTIVE" data-text-on="ACTIVE"><div class="mfd-tile"><div class="mfd-tile-top">COMBAT MODE</div><div class="mfd-tile-bot">ACTIVE</div></div><span>SCAN / FIGHT</span></div>
                 </div>
             </div>
         </div>
@@ -1468,7 +1552,7 @@
             <div class="panel">
                 <div class="panel-title">SCANNER (FSS)</div>
                 <div class="panel-grid">
-                    <div class="btn btn-cyan toggle-btn" data-key="hud_mode" data-svg-off="ico-combat" data-svg-on="ico-analysis"><svg class="btn-ico"><use href="#ico-combat"/></svg><span>SCAN / FIGHT</span></div>
+                    <div class="btn btn-cyan toggle-btn" data-key="hud_mode" data-top-off="COMBAT MODE" data-top-on="ANALYSIS MODE" data-text-off="ACTIVE" data-text-on="ACTIVE"><div class="mfd-tile"><div class="mfd-tile-top">COMBAT MODE</div><div class="mfd-tile-bot">ACTIVE</div></div><span>SCAN / FIGHT</span></div>
                     <div class="btn" data-key="mouse1"><svg class="btn-ico"><use href="#ico-scan"/></svg><span>SCAN</span></div>
                     <div class="btn" data-key="'"><svg class="btn-ico"><use href="#ico-fss-in"/></svg><span>FSS IN</span></div>
                     <div class="btn" data-key="backspace"><svg class="btn-ico"><use href="#ico-fss-out"/></svg><span>FSS OUT</span></div>
@@ -1501,9 +1585,9 @@
             <div class="panel">
                 <div class="panel-title">SRV CONTROLS</div>
                 <div class="panel-grid">
-                    <div class="btn toggle-btn" data-key="srv_brake"><svg class="btn-ico"><use href="#ico-srv-brake"/></svg><span>BRAKE</span></div>
-                    <div class="btn toggle-btn" data-key="srv_assist"><svg class="btn-ico"><use href="#ico-srv-drive"/></svg><span>DRIVE AST</span></div>
-                    <div class="btn toggle-btn" data-key="srv_turret"><svg class="btn-ico"><use href="#ico-srv-turret"/></svg><span>TURRET</span></div>
+                    <div class="btn toggle-btn" data-key="srv_brake" data-text-off="OFF" data-text-on="ON"><div class="mfd-tile"><div class="mfd-tile-top">HANDBRAKE</div><div class="mfd-tile-bot">OFF</div></div><span>BRAKE</span></div>
+                    <div class="btn toggle-btn" data-key="srv_assist" data-text-off="OFF" data-text-on="ON"><div class="mfd-tile"><div class="mfd-tile-top">DRIVE<br>ASSIST</div><div class="mfd-tile-bot">OFF</div></div><span>DRIVE AST</span></div>
+                    <div class="btn toggle-btn" data-key="srv_turret" data-text-off="OFF" data-text-on="ON"><div class="mfd-tile"><div class="mfd-tile-top">SRV<br>TURRET</div><div class="mfd-tile-bot">OFF</div></div><span>TURRET</span></div>
                     <div class="btn" data-key="ship_recall"><svg class="btn-ico"><use href="#ico-ship-recall"/></svg><span>RECALL</span></div>
                 </div>
             </div>
@@ -1511,9 +1595,9 @@
             <div class="panel">
                 <div class="panel-title">SURFACE SYSTEMS</div>
                 <div class="panel-grid">
-                    <div class="btn toggle-btn" data-key="home"><svg class="btn-ico"><use href="#ico-scoop"/></svg><span>SCOOP</span></div>
-                    <div class="btn toggle-btn" data-key="light"><svg class="btn-ico"><use href="#ico-lights"/></svg><span>LIGHTS</span></div>
-                    <div class="btn toggle-btn" data-key="i"><svg class="btn-ico"><use href="#ico-vision"/></svg><span>VISION</span></div>
+                    <div class="btn toggle-btn" data-key="home" data-text-off="RETR" data-text-on="DEPLY"><div class="mfd-tile"><div class="mfd-tile-top">CARGO<br>SCOOP</div><div class="mfd-tile-bot">RETR</div></div><span>SCOOP</span></div>
+                    <div class="btn toggle-btn" data-key="light" data-text-off="OFF" data-text-on="ON"><div class="mfd-tile"><div class="mfd-tile-top">HEAD<br>LIGHT</div><div class="mfd-tile-bot">OFF</div></div><span>LIGHTS</span></div>
+                    <div class="btn toggle-btn" data-key="i" data-text-off="OFF" data-text-on="ON"><div class="mfd-tile"><div class="mfd-tile-top">NIGHT<br>VISION</div><div class="mfd-tile-bot">OFF</div></div><span>VISION</span></div>
                 </div>
             </div>
 
@@ -1770,6 +1854,18 @@
                     if (useEl) {
                         if (state && svgOn) useEl.setAttribute('href', '#' + svgOn);
                         else if (!state && svgOff) useEl.setAttribute('href', '#' + svgOff);
+                    }
+                    const tileTop = btn.querySelector('.mfd-tile-top');
+                    const tileBot = btn.querySelector('.mfd-tile-bot');
+                    const txtOff = btn.getAttribute('data-text-off');
+                    const txtOn = btn.getAttribute('data-text-on');
+                    const topOff = btn.getAttribute('data-top-off');
+                    const topOn = btn.getAttribute('data-top-on');
+                    if (tileBot && (txtOff || txtOn)) {
+                        tileBot.textContent = state ? (txtOn || txtOff) : (txtOff || txtOn);
+                    }
+                    if (tileTop && (topOff || topOn)) {
+                        tileTop.textContent = state ? (topOn || topOff) : (topOff || topOn);
                     }
                 }
             });
