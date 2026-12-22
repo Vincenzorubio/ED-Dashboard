@@ -338,7 +338,8 @@
             gap: 6px;
             transition: border-color 0.15s, background 0.15s;
         }
-        .split-btn:hover {
+        .split-btn:hover,
+        .split-btn.active {
             border-color: var(--accent);
             background: var(--surface-2);
         }
@@ -500,7 +501,7 @@
                     </ul>
                 </div>
                 <div class="feature-media">
-                    <img src="assets/screen-cockpit.png" alt="Ship Systems and Cockpit MFD view">
+                    <img id="img-cockpit" src="assets/shots/cyan/cockpit.png" alt="Ship Systems and Cockpit MFD view">
                 </div>
             </div>
         </section>
@@ -509,7 +510,7 @@
         <section class="feature-section" id="map-keypad">
             <div class="feature-row reverse">
                 <div class="feature-media">
-                    <img src="assets/screen-map.png" alt="Galaxy Map movement controls and on-screen Route Keypad">
+                    <img id="img-map" src="assets/shots/cyan/map.png" alt="Galaxy Map movement controls and on-screen Route Keypad">
                 </div>
                 <div class="feature-text">
                     <div class="feature-eyebrow">02 / Galaxy Map &amp; Touch Keyboard</div>
@@ -542,7 +543,7 @@
                     </ul>
                 </div>
                 <div class="feature-media">
-                    <img src="assets/screen-combat.png" alt="Combat controls and 25 LY Escape dock">
+                    <img id="img-combat" src="assets/shots/cyan/combat.png" alt="Combat controls and 25 LY Escape dock">
                 </div>
             </div>
         </section>
@@ -551,7 +552,7 @@
         <section class="feature-section" id="keybinds">
             <div class="feature-row reverse">
                 <div class="feature-media">
-                    <img src="assets/screen-settings.png" alt="Keybinds Configuration and Custom.4.2.binds import">
+                    <img id="img-settings" src="assets/shots/cyan/settings.png" alt="Keybinds Configuration and Custom.4.2.binds import">
                 </div>
                 <div class="feature-text">
                     <div class="feature-eyebrow">04 / Keybinds Setup</div>
@@ -587,11 +588,11 @@
                         <img src="assets/themes-split.png" alt="5-column split showing Ice Cyan, Amber, Crimson, Emerald, and Stealth themes">
                     </div>
                     <div class="split-labels">
-                        <button class="split-btn" onclick="setAccent('#00C3FF', 'rgba(0, 195, 255, 0.12)')"><span class="split-dot" style="background:#00C3FF"></span>Cyan</button>
-                        <button class="split-btn" onclick="setAccent('#FF7100', 'rgba(255, 113, 0, 0.14)')"><span class="split-dot" style="background:#FF7100"></span>Amber</button>
-                        <button class="split-btn" onclick="setAccent('#FF3850', 'rgba(255, 56, 80, 0.14)')"><span class="split-dot" style="background:#FF3850"></span>Crimson</button>
-                        <button class="split-btn" onclick="setAccent('#00E676', 'rgba(0, 230, 118, 0.12)')"><span class="split-dot" style="background:#00E676"></span>Emerald</button>
-                        <button class="split-btn" onclick="setAccent('#C8D6E5', 'rgba(200, 214, 229, 0.10)')"><span class="split-dot" style="background:#C8D6E5"></span>Stealth</button>
+                        <button class="split-btn active" data-theme="cyan" onclick="applySiteTheme('cyan')"><span class="split-dot" style="background:#00C3FF"></span>Cyan</button>
+                        <button class="split-btn" data-theme="amber" onclick="applySiteTheme('amber')"><span class="split-dot" style="background:#FF7100"></span>Amber</button>
+                        <button class="split-btn" data-theme="crimson" onclick="applySiteTheme('crimson')"><span class="split-dot" style="background:#FF3850"></span>Crimson</button>
+                        <button class="split-btn" data-theme="emerald" onclick="applySiteTheme('emerald')"><span class="split-dot" style="background:#00E676"></span>Emerald</button>
+                        <button class="split-btn" data-theme="white" onclick="applySiteTheme('white')"><span class="split-dot" style="background:#C8D6E5"></span>Stealth</button>
                     </div>
                 </div>
             </div>
@@ -645,9 +646,27 @@
     </footer>
 
     <script>
-        function setAccent(color, dim) {
-            document.documentElement.style.setProperty('--accent', color);
-            document.documentElement.style.setProperty('--accent-dim', dim);
+        const SITE_THEMES = {
+            cyan:    { accent: '#00C3FF', dim: 'rgba(0, 195, 255, 0.12)' },
+            amber:   { accent: '#FF7100', dim: 'rgba(255, 113, 0, 0.14)' },
+            crimson: { accent: '#FF3850', dim: 'rgba(255, 56, 80, 0.14)' },
+            emerald: { accent: '#00E676', dim: 'rgba(0, 230, 118, 0.12)' },
+            white:   { accent: '#C8D6E5', dim: 'rgba(200, 214, 229, 0.10)' }
+        };
+
+        function applySiteTheme(themeId) {
+            const cfg = SITE_THEMES[themeId] || SITE_THEMES.cyan;
+            document.documentElement.style.setProperty('--accent', cfg.accent);
+            document.documentElement.style.setProperty('--accent-dim', cfg.dim);
+
+            document.getElementById('img-cockpit').src = `assets/shots/${themeId}/cockpit.png`;
+            document.getElementById('img-map').src = `assets/shots/${themeId}/map.png`;
+            document.getElementById('img-combat').src = `assets/shots/${themeId}/combat.png`;
+            document.getElementById('img-settings').src = `assets/shots/${themeId}/settings.png`;
+
+            document.querySelectorAll('.split-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.theme === themeId);
+            });
         }
     </script>
 </body>
